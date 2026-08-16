@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercise Hub | Find exercise programs in Hamilton</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --espresso:#3A2A26; --espresso-mid:#4E3934; --espresso-light:#8A6257;
+    --blush:#F6C9C0; --blush-deep:#8B3C4B;
+    --ink:#2E211E; --ink-soft:#6B5750; --ink-faint:#9A857D;
+    --page:#F8F4F2; --surface:#FFFFFF; --line:#EBE2DD; --line-strong:#DCCEC7;
+    --tint:#F0E4DE; --tint-pale:#F9F1ED;
+    --lav:#E4DBEF; --lav-ink:#563E7E; --coral:#F7D2C6; --coral-ink:#8B3E22;
+    --sky:#D9E3EB; --sky-ink:#2F5670; --butter:#F3E1BE; --butter-ink:#775212;
+    --rose:#F5D6DA; --rose-ink:#8B3C4B; --sage:#DDE7D8; --sage-ink:#3B603A;
+    --shadow:0 1px 2px rgba(58,42,38,.05), 0 8px 24px -12px rgba(58,42,38,.22);
+    --sans:'Figtree', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--page);color:var(--ink);
+       -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.5}
+  button{font-family:inherit;font-size:inherit;cursor:pointer}
+  input,select{font-family:inherit;font-size:inherit;color:inherit}
+  :focus-visible{outline:2.5px solid var(--espresso-light);outline-offset:2px;border-radius:6px}
+  .screen{display:none}
+  .screen.on{display:block}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- header ---------- */
+  .topbar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 24px;
+    display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:600}
+  .mark{display:flex;align-items:center;gap:12px;background:none;border:none;padding:0}
+  .topnav{display:flex;gap:10px;align-items:center}
+  .mark .tagline{font-weight:500;font-size:13px;color:var(--ink-faint);
+    border-left:1px solid var(--line-strong);padding-left:12px}
+  .mark .logo{height:42px;width:auto;display:block}
+
+  .topbar .spacer{flex:1}
+  .ghost-link{background:none;border:1px solid var(--line-strong);color:var(--ink-soft);
+    padding:7px 14px;border-radius:999px;font-weight:500;font-size:13.5px}
+  .ghost-link:hover{background:var(--tint-pale);color:var(--espresso)}
+  .ghost-link:disabled{opacity:.45;cursor:default}
+  .ghost-link:disabled:hover{background:none;color:var(--ink-soft)}
+  .sitefoot nav button:disabled{opacity:.5;cursor:default}
+  .sitefoot nav button:disabled:hover{color:var(--ink-faint);text-decoration:none}
+  .sitefoot nav button.live{color:var(--ink-soft)}
+  .sitefoot nav button.live:hover{color:var(--espresso);text-decoration:underline;text-underline-offset:3px}
+
+  .legaldoc{max-width:820px;margin:0 auto;padding:44px 24px 80px}
+  .legaldoc .doctitle{text-align:center;margin:0 0 4px;font-size:22px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase}
+  .legaldoc .docsub{text-align:center;margin:0 0 6px;font-size:13px;color:var(--ink-faint);
+    letter-spacing:.02em}
+  .legaldoc .rule{border:none;border-top:1px solid var(--line-strong);margin:22px 0 26px}
+  .legaldoc h2{margin:26px 0 8px;font-size:14px;font-weight:700;letter-spacing:.04em;
+    text-transform:uppercase}
+  .legaldoc p{margin:0 0 10px;font-size:13.5px;line-height:1.72;color:var(--ink)}
+  .legaldoc .partyblock{font-size:13px;line-height:1.7;color:var(--ink-soft);margin:0 0 18px}
+  .legaldoc .toc{border:1px solid var(--line-strong);border-radius:4px;padding:16px 20px;margin:0 0 26px;
+    background:var(--surface)}
+  .legaldoc .toc h3{margin:0 0 9px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .legaldoc .toc ol{margin:0;padding-left:22px;font-size:13px;line-height:1.75;columns:2;column-gap:28px}
+  .legaldoc .toc li{break-inside:avoid}
+  .legaldoc .toc button{background:none;border:none;padding:0;font:inherit;color:var(--ink);
+    text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px;
+    text-decoration-color:var(--line-strong)}
+  .legaldoc .toc button:hover{text-decoration-color:currentColor}
+  @media (max-width:640px){ .legaldoc .toc ol{columns:1} }
+  .legaldoc p.clause{padding-left:34px;text-indent:-34px}
+  .legaldoc p.sub{padding-left:60px;text-indent:-26px}
+  .legaldoc p.caps{text-transform:uppercase;font-size:12.5px;letter-spacing:.01em}
+  .legaldoc p.lead{margin-bottom:16px}
+  .legaldoc a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+  .legaldoc .backwrap{margin-top:34px;padding-top:20px;border-top:1px solid var(--line-strong)}
+
+  /* ---------- segmented search bar (KHP signature) ---------- */
+  .segbar{display:flex;align-items:stretch;background:var(--surface);border-radius:999px;
+    box-shadow:var(--shadow);border:1px solid var(--line);padding:5px;gap:0;max-width:940px;margin:0 auto}
+  .seg{display:flex;flex-direction:column;justify-content:center;padding:6px 18px;
+    position:relative;flex:1;min-width:0;text-align:left}
+  .seg + .seg::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:1px;background:var(--line-strong)}
+  .seg label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--espresso);margin-bottom:1px}
+  .seg input,.seg select{border:none;outline:none;background:none;padding:0;width:100%;
+    font-size:14.5px;color:var(--ink)}
+  .seg input::placeholder{color:var(--ink-faint)}
+  .seg select{appearance:none;cursor:pointer}
+  .seg.caret::after{content:"";position:absolute;right:16px;top:50%;width:7px;height:7px;
+    border-right:2px solid var(--ink-faint);border-bottom:2px solid var(--ink-faint);
+    transform:translateY(-70%) rotate(45deg);pointer-events:none}
+  .seg.caret select{padding-right:20px}
+  .segbtn{flex:none;width:54px;border-radius:999px;border:none;background:var(--espresso);color:#fff;
+    display:grid;place-items:center;margin:0}
+  .segbtn:hover{background:var(--espresso-mid)}
+  .segbtn:disabled{background:var(--line-strong);color:var(--ink-faint);cursor:not-allowed}
+
+  /* ---------- SCREEN 1 ---------- */
+  .hero{background:var(--espresso);color:#fff;padding:54px 24px 62px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-90px;bottom:-130px;width:340px;height:340px;
+    border-radius:50%;background:rgba(246,201,192,.14)}
+  .hero::before{content:"";position:absolute;left:-70px;top:-110px;width:260px;height:260px;
+    border-radius:50%;background:rgba(255,255,255,.05)}
+  .hero-inner{max-width:940px;margin:0 auto;position:relative;z-index:2}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--blush);margin:0 0 12px}
+  .hero h1{margin:0 0 12px;font-size:clamp(28px,4.4vw,44px);line-height:1.08;
+    letter-spacing:-.035em;font-weight:800;max-width:19ch}
+  .hero p.lede{margin:0 0 28px;font-size:16.5px;max-width:56ch;color:rgba(255,255,255,.86)}
+  .helper{margin:14px auto 0;max-width:940px;font-size:13px;color:rgba(255,255,255,.72);
+    display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .helper button{background:none;border:none;color:var(--blush);font-weight:600;font-size:13px;
+    text-decoration:underline;text-underline-offset:3px;padding:2px}
+
+  .home-inner{max-width:1000px;margin:0 auto;padding:30px 24px 40px;transition:padding-bottom .2s ease}
+  body.dock-up .home-inner{padding-bottom:110px}
+  .tabbar{display:flex;gap:2px;border-bottom:2px solid var(--line);margin-bottom:20px;overflow-x:auto}
+  .tabbtn{background:none;border:none;padding:12px 18px;font-weight:600;font-size:14.5px;
+    color:var(--ink-faint);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+  .tabbtn:hover{color:var(--espresso)}
+  .tabbtn[aria-selected="true"]{color:var(--espresso);border-bottom-color:var(--espresso)}
+  .tabpanel{display:none}
+  .tabpanel.on{display:block}
+  .panelhint{margin:0 0 14px;color:var(--ink-faint);font-size:13.5px}
+
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:12px}
+  .tile{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;
+    padding:15px 16px 13px;text-align:left;transition:.14s;box-shadow:var(--shadow);position:relative}
+  .tile:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+  .tile .dot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;margin-bottom:9px}
+  .tile .dot svg{width:18px;height:18px}
+  .tile b{display:block;font-size:15px;letter-spacing:-.015em}
+  .tile span{display:block;font-size:12.5px;color:var(--ink-faint);margin-top:2px}
+  .tile[aria-pressed="true"]{border-color:var(--espresso);box-shadow:0 0 0 3px rgba(58,42,38,.12),var(--shadow)}
+  .tile[aria-pressed="true"]::after{content:"✓";position:absolute;top:11px;right:12px;width:20px;height:20px;
+    border-radius:50%;background:var(--espresso);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:700}
+  .tile[data-v="cardiac"] .dot{background:var(--coral);color:var(--coral-ink)}
+  .tile[data-v="cancer"] .dot{background:var(--lav);color:var(--lav-ink)}
+  .tile[data-v="neuro"] .dot{background:var(--sky);color:var(--sky-ink)}
+  .tile[data-v="older"] .dot{background:var(--sage);color:var(--sage-ink)}
+  .tile[data-v="joint"] .dot{background:var(--butter);color:var(--butter-ink)}
+  .tile[data-v="youth"] .dot{background:var(--rose);color:var(--rose-ink)}
+  .tile.plain .dot{background:var(--tint-pale);color:var(--espresso)}
+
+  /* guided search */
+  .guided{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:22px;box-shadow:var(--shadow)}
+  .locslot{width:100%}
+  .locslot input{border:none;outline:none;background:none;padding:0;width:100%;font-size:14.5px;color:var(--ink)}
+  .railslot{border:1px solid var(--line-strong);border-radius:12px;padding:9px 12px}
+  gmp-place-autocomplete{
+    color-scheme:light;
+    width:100%;display:block;
+    background-color:transparent;border:none;box-shadow:none;
+    font-family:var(--sans);font-size:14.5px;line-height:1.4;color:var(--ink);
+    --gmp-mat-color-surface:#FFFFFF;
+    --gmp-mat-color-on-surface:#2E211E;
+    --gmp-mat-color-on-surface-variant:#6B5750;
+    --gmp-mat-color-primary:#3A2A26;
+    --gmp-mat-color-neutral-container:#F9F1ED;
+    --gmp-mat-color-outline-decorative:#EBE2DD;
+    --gmp-mat-font-family:'Figtree', ui-sans-serif, system-ui, sans-serif;
+  }
+  gmp-place-autocomplete::part(input){
+    background:transparent;border:none;box-shadow:none;outline:none;
+    padding:0;height:auto;font:inherit;color:inherit;
+  }
+  gmp-place-autocomplete:focus-within{outline:none}
+  .railslot gmp-place-autocomplete{font-size:13.5px}
+  .placeserr{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:20;
+    background:#FBEEDA;border:1px solid #EEDCBB;color:#775212;border-radius:10px;
+    padding:8px 11px;font-size:12px;line-height:1.5}
+  .seg{position:relative}
+  .railslot{position:relative}
+  .gtitle{margin:0 0 3px;font-size:21px;font-weight:800;letter-spacing:-.028em}
+  .gtitlesub{margin:0 0 18px;color:var(--ink-faint);font-size:13.5px;max-width:62ch}
+  .gnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+  .gnav button:disabled{opacity:1}
+  .gnav button{background:var(--page);border:1px solid var(--line-strong);border-radius:999px;
+    padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--ink-faint);
+    cursor:default;transition:background .15s ease, color .15s ease}
+  .gnav button[aria-current="step"]{background:var(--espresso);border-color:var(--espresso);color:#fff}
+  .gnav button[data-done]{background:var(--tint-pale);border-color:var(--line-strong);color:var(--ink-soft)}
+  .gq{margin:0 0 4px;font-size:19px;font-weight:700;letter-spacing:-.02em}
+  .gsub{margin:0 0 16px;color:var(--ink-faint);font-size:13.5px}
+  .gfoot{display:flex;gap:10px;align-items:center;margin-top:20px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding-top:16px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);
+    border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500;transition:.12s}
+  .chip:hover{border-color:var(--espresso);color:var(--espresso)}
+  .chip[aria-pressed="true"]{background:var(--espresso);border-color:var(--espresso);color:#fff}
+  .switch{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13.5px;color:var(--ink-soft)}
+  .switch + .switch{margin-top:10px}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .track{width:38px;height:22px;border-radius:999px;background:var(--line-strong);
+    position:relative;transition:.15s;flex:none}
+  .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+    background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch input:checked + .track{background:var(--espresso)}
+  .switch input:checked + .track::after{transform:translateX(16px)}
+  .rangewrap{display:flex;align-items:center;gap:10px}
+  .rangewrap input[type=range]{flex:1;accent-color:var(--espresso)}
+  .rangeval{font-size:13px;font-weight:600;color:var(--espresso);white-space:nowrap}
+
+  .btn{background:var(--espresso);color:#fff;border:none;border-radius:999px;padding:11px 22px;
+    font-weight:600;box-shadow:var(--shadow)}
+  .btn:hover{background:var(--espresso-mid)}
+  .btn:disabled{background:var(--line-strong);color:var(--ink-faint);cursor:not-allowed;box-shadow:none}
+  .btn.sec{background:var(--surface);color:var(--espresso);border:1px solid var(--line-strong);box-shadow:none}
+  .btn.sec:hover{background:var(--tint-pale)}
+  .linkbtn{background:none;border:none;color:var(--espresso);font-weight:600;font-size:13.5px;
+    text-decoration:underline;text-underline-offset:3px;padding:6px}
+
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:700;background:rgba(255,255,255,.95);
+    backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 24px;
+    transform:translateY(130%);opacity:0;pointer-events:none;
+    transition:transform .34s cubic-bezier(.18,.89,.32,1.15), opacity .2s ease}
+  .dock.up{transform:translateY(0);opacity:1;pointer-events:auto}
+  @media (prefers-reduced-motion:reduce){ .dock{transition:opacity .15s ease} }
+  body.dock-up .sitefoot{padding-bottom:96px}
+  .dock-inner{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .dock .tally{font-size:14px;color:var(--ink-soft);flex:1;min-width:180px}
+  .dock .tally b{color:var(--ink);font-weight:700;font-size:16px}
+
+  /* ---------- SCREEN 2 ---------- */
+  .subbar{background:var(--surface);border-bottom:1px solid var(--line);padding:10px 24px;
+    position:sticky;top:63px;z-index:590}
+  .subbar-inner{max-width:1380px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .backbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:none;
+    color:var(--espresso);font-weight:600;font-size:13.5px;padding:8px 6px;flex:none}
+  .backbtn:hover{text-decoration:underline;text-underline-offset:3px}
+  .subbar .segbar{margin:0;flex:1;padding:4px;box-shadow:none}
+  .subbar .seg{padding:2px 14px}
+  .subbar .seg label{font-size:10px}
+  .subbar .seg input,.subbar .seg select{font-size:13.5px}
+  .subbar .segbtn{width:42px}
+
+  .chiprow{max-width:1380px;margin:0 auto;padding:8px 24px 0;display:flex;gap:6px;
+    flex-wrap:wrap;align-items:center}
+  .achip{display:inline-flex;align-items:center;gap:6px;background:var(--tint-pale);color:var(--espresso);
+    border:1px solid #E3CFC5;border-radius:999px;padding:4px 6px 4px 11px;font-size:12.5px;font-weight:600}
+  .achip button{background:none;border:none;color:inherit;font-size:14px;line-height:1;
+    padding:2px 4px;border-radius:50%;opacity:.6}
+  .achip button:hover{opacity:1;background:#fff}
+  .nofilters{color:var(--ink-faint);font-size:13px}
+
+  .shell{max-width:1380px;margin:0 auto;padding:14px 24px 40px;
+    display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.05fr);gap:18px;align-items:start}
+  .rail{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:16px;position:sticky;top:128px;box-shadow:var(--shadow)}
+  .savedbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--blush);border:none;color:var(--blush-deep);border-radius:999px;
+    padding:10px;font-weight:700;font-size:13.5px;margin-bottom:14px}
+  .savedbtn:hover{filter:brightness(.97)}
+  .railhead{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700}
+  .reset{background:none;border:none;color:var(--espresso);font-size:12.5px;font-weight:600;padding:2px}
+  .fgroup{border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
+  .flabel{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ink-faint);margin-bottom:9px}
+
+  .resulthead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    margin:2px 2px 12px;flex-wrap:wrap}
+  .count{font-size:14px;font-weight:600}
+  .count span{color:var(--ink-faint);font-weight:500}
+  .sortwrap{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-faint)}
+  .sortsel{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;
+    padding:6px 12px;color:var(--ink-soft);font-size:13px}
+  .cards{display:flex;flex-direction:column;gap:11px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:15px 17px;
+    box-shadow:var(--shadow);transition:.14s;border-left:4px solid transparent}
+  .card:hover,.card.active{border-color:var(--line-strong);border-left-color:var(--espresso)}
+  .card.active{box-shadow:0 0 0 3px rgba(58,42,38,.12), var(--shadow)}
+  .card-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .namebtn{background:none;border:none;padding:0;text-align:left;font-size:16.5px;font-weight:700;
+    letter-spacing:-.015em;line-height:1.28;color:var(--espresso);text-decoration:underline;
+    text-decoration-color:transparent;text-underline-offset:3px}
+  .namebtn:hover{text-decoration-color:currentColor}
+  .org{color:var(--ink-faint);font-size:13px;margin-top:3px}
+  .cardactions{display:flex;align-items:center;gap:8px;flex:none}
+  .dist{background:var(--tint-pale);color:var(--espresso);border-radius:999px;padding:4px 10px;
+    font-size:12.5px;font-weight:600;white-space:nowrap}
+  .dist.online{background:var(--lav);color:var(--lav-ink)}
+  .bm{background:none;border:none;color:var(--ink-faint);padding:2px;line-height:0}
+  .bm:hover{color:var(--blush-deep)}
+  .bm.on{color:var(--blush-deep)}
+  .blurb{margin:9px 0 0;font-size:14px;color:var(--ink-soft)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tag{border-radius:8px;padding:3px 9px;font-size:12px;font-weight:600}
+  .tag[data-c="cardiac"]{background:var(--coral);color:var(--coral-ink)}
+  .tag[data-c="cancer"]{background:var(--lav);color:var(--lav-ink)}
+  .tag[data-c="neuro"]{background:var(--sky);color:var(--sky-ink)}
+  .tag[data-c="older"]{background:var(--sage);color:var(--sage-ink)}
+  .tag[data-c="joint"]{background:var(--butter);color:var(--butter-ink)}
+  .tag[data-c="youth"]{background:var(--rose);color:var(--rose-ink)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:11px;padding-top:10px;
+    border-top:1px dashed var(--line-strong);font-size:12.5px;color:var(--ink-soft)}
+  .meta b{color:var(--ink);font-weight:600}
+  .flagrow{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .flag{font-size:11.5px;font-weight:600;border-radius:7px;padding:3px 8px;background:var(--page);
+    color:var(--ink-soft);border:1px solid var(--line-strong)}
+  .flag.ref{background:#FBEEDA;border-color:#EEDCBB;color:#775212}
+  .flag.free{background:var(--tint-pale);border-color:#E3CFC5;color:var(--espresso)}
+  .empty{background:var(--surface);border:1px dashed var(--line-strong);border-radius:16px;
+    padding:36px 24px;text-align:center;color:var(--ink-soft)}
+  .empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:5px}
+
+  .mappane{position:sticky;top:128px}
+  .mapcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    overflow:hidden;box-shadow:var(--shadow)}
+  #map{height:626px;width:100%;background:var(--tint-pale)}
+  .mapnote{padding:10px 14px;border-top:1px solid var(--line);background:var(--tint);
+    font-size:12.5px;color:var(--espresso);display:flex;gap:8px;align-items:center}
+  .mapnote.hide{display:none}
+  .onlinepane{padding:20px;display:none;flex-direction:column;gap:12px;height:626px;overflow:auto;
+    background:linear-gradient(180deg,var(--lav) 0%, var(--surface) 200px)}
+  .onlinepane.show{display:flex}
+  .onlinepane h3{margin:0;font-size:15px}
+  .onlinepane p.sub{margin:0;font-size:13px;color:var(--ink-soft)}
+  .otile{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .otile h4{margin:0 0 3px;font-size:14.5px}
+  .otile p{margin:0;font-size:13px;color:var(--ink-soft)}
+
+  .leaflet-container{font-family:var(--sans)}
+  .pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(45deg);
+    border:2.5px solid #fff;box-shadow:0 2px 6px rgba(58,42,38,.34);transition:.15s}
+  .pin.on{transform:rotate(45deg) scale(1.32);z-index:900}
+  .pin[data-c="cardiac"]{background:#D98A69}
+  .pin[data-c="cancer"]{background:#8E79B8}
+  .pin[data-c="neuro"]{background:#6F92AC}
+  .pin[data-c="older"]{background:#79A177}
+  .pin[data-c="joint"]{background:#C9A257}
+  .pin[data-c="youth"]{background:#C58393}
+  .cluster{width:34px;height:34px;border-radius:50%;background:#2A1E1B;color:#fff;
+    display:grid;place-items:center;font-weight:700;font-size:14px;border:3px solid #fff;
+    box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .youmark{width:16px;height:16px;border-radius:50%;background:var(--espresso);
+    border:3px solid #fff;box-shadow:0 0 0 4px rgba(58,42,38,.22)}
+  .pop{min-width:196px}
+  .pop b{display:block;font-size:14px;margin-bottom:2px;color:var(--ink)}
+  .pop span{color:var(--ink-faint);font-size:12.5px}
+  .popacts{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+  .popacts button,.popacts a{font-size:12.5px;font-weight:600;border-radius:999px;padding:6px 10px;
+    text-align:center;border:1px solid var(--line-strong);background:var(--surface);
+    color:var(--espresso);text-decoration:none;cursor:pointer}
+  .popacts .prime{background:var(--espresso);color:#fff;border-color:var(--espresso)}
+  .poplist{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+  .poplist button{background:none;border:none;padding:4px 0;text-align:left;font-size:13px;
+    color:var(--espresso);text-decoration:underline;text-underline-offset:2px;width:100%}
+
+  /* detail slide-over */
+  .scrim{position:fixed;inset:0;background:rgba(40,28,25,.42);z-index:900;display:none}
+  .scrim.on{display:block}
+  .detail{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--surface);
+    z-index:901;display:none;flex-direction:column;box-shadow:-14px 0 40px -18px rgba(58,42,38,.5)}
+  .detail.on{display:flex}
+  .dhead{background:var(--espresso);color:#fff;padding:20px 22px}
+  .dhead h2{margin:0 0 3px;font-size:20px;letter-spacing:-.025em;line-height:1.2}
+  .dhead p{margin:0;font-size:13.5px;color:rgba(255,255,255,.8)}
+  .dclose{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.16);border:none;
+    color:#fff;width:32px;height:32px;border-radius:50%;font-size:17px;line-height:1}
+  .dbody{padding:20px 22px 28px;overflow:auto;flex:1}
+  .drow{border-top:1px solid var(--line);padding:13px 0}
+  .drow:first-child{border-top:none;padding-top:0}
+  .drow h4{margin:0 0 4px;font-size:11.5px;font-weight:700;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .drow p{margin:0;font-size:14px;color:var(--ink)}
+  .dfoot{border-top:1px solid var(--line);padding:14px 22px;display:flex;gap:8px;flex-wrap:wrap}
+  .dfoot a,.dfoot button{flex:1;min-width:140px;text-align:center;text-decoration:none;
+    border-radius:999px;padding:11px 14px;font-weight:600;font-size:14px;
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--espresso)}
+  .dfoot a.prime{background:var(--espresso);color:#fff;border-color:var(--espresso)}
+
+  .sitefoot{border-top:1px solid var(--line);background:var(--surface);margin-top:10px;
+    padding:22px 24px 30px}
+  .sitefoot-inner{max-width:1380px;margin:0 auto;display:flex;gap:14px;align-items:center;
+    justify-content:space-between;flex-wrap:wrap}
+  .sitefoot .credit{font-size:14px;color:var(--ink-soft)}
+  .sitefoot .credit a{color:var(--espresso);font-weight:600;text-decoration:none;
+    border-bottom:2px solid var(--blush);padding-bottom:1px}
+  .sitefoot .credit a:hover{border-bottom-color:var(--espresso)}
+  .sitefoot nav{display:flex;gap:16px;flex-wrap:wrap}
+  .sitefoot nav button{background:none;border:none;color:var(--ink-faint);font-size:13.5px;padding:2px}
+  .sitefoot nav button:hover{color:var(--espresso);text-decoration:underline;text-underline-offset:3px}
+  .footlegal{max-width:1380px;margin:16px auto 0;padding-top:14px;border-top:1px solid var(--line)}
+  .footlegal p{margin:0 0 5px;font-size:12.5px;color:var(--ink-faint);line-height:1.55}
+  .footlegal p:last-child{margin-bottom:0}
+  .footlegal a{color:var(--ink-soft)}
+  .linkinline{background:none;border:none;padding:0;font:inherit;color:var(--ink-soft);
+    text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .linkinline:hover{color:var(--espresso)}
+
+  .viewtoggle{display:none;gap:6px;background:var(--surface);border:1px solid var(--line-strong);
+    border-radius:999px;padding:4px;margin:0 0 12px}
+  .viewtoggle button{flex:1;border:none;background:none;border-radius:999px;padding:8px;
+    font-weight:600;color:var(--ink-soft);font-size:13.5px}
+  .viewtoggle button[aria-pressed="true"]{background:var(--espresso);color:#fff}
+
+  @media (max-width:1100px){
+    .shell{grid-template-columns:220px minmax(0,1fr)}
+    .mappane{grid-column:1 / -1;position:static}
+    #map,.onlinepane{height:420px}
+  }
+  @media (max-width:860px){
+    .segbar{flex-wrap:wrap;border-radius:20px;gap:2px}
+    .seg{flex:1 1 100%;padding:8px 14px}
+    .seg + .seg::before{left:14px;right:14px;top:0;bottom:auto;width:auto;height:1px}
+    .segbtn{width:100%;height:44px;margin-top:4px}
+    .subbar .segbar{flex-wrap:nowrap}
+    .subbar .seg{flex:1 1 auto;padding:2px 10px}
+    .subbar .segbtn{width:42px;height:auto;margin-top:0}
+  }
+  @media (max-width:720px){
+    .shell{grid-template-columns:1fr;padding:14px 14px 30px}
+    .topbar{padding:11px 14px}
+    .mark .tagline{display:none}
+    .hero{padding:32px 16px 40px}
+    .home-inner{padding:24px 16px 40px}
+    .subbar{top:57px;padding:10px 14px}
+    .mark .logo{height:34px}
+    .subbar .segbar .seg:nth-child(2){display:none}
+    .chiprow{padding:8px 14px 0}
+    .rail{position:static}
+    .viewtoggle{display:flex}
+    .rail.mhide,.results.mhide,.mappane.mhide{display:none}
+    .dock{padding:10px 14px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="mark" type="button" id="homeLink" aria-label="Exercise Hub home">
+    <img class="logo" alt="Exercise Hub" src="data:image/png;base64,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">
+    <span class="tagline">Resource Directory</span>
+  </button>
+  <div class="spacer"></div>
+  <div class="topnav">
+    <button class="ghost-link" type="button" disabled>Suggest a program</button>
+    <button class="ghost-link" type="button" disabled>About</button>
+  </div>
+</header>
+
+<!-- ================= SCREEN 1 ================= -->
+<div class="screen on" id="screen-home">
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Hamilton and area</p>
+      <h1>Find an exercise program that fits</h1>
+      <p class="lede">Search supervised, condition-specific, and community exercise programs across Hamilton, plus classes you can join from home.</p>
+
+      <div class="segbar">
+        <div class="seg caret">
+          <label for="ap">Access point</label>
+          <select id="ap" class="js-ap">
+            <option value="">Any way of taking part</option>
+            <option value="in-person">In person</option>
+            <option value="online">Virtually or by phone</option>
+            <option value="hybrid">In person or virtual</option>
+          </select>
+        </div>
+        <div class="seg">
+          <label for="kw">What are you looking for</label>
+          <input id="kw" class="js-q" type="search" placeholder="e.g. cardiac rehab, balance, low back pain">
+        </div>
+        <div class="seg">
+          <label for="loc">Location</label>
+          <div class="locslot" data-slot="home"><input id="loc" class="js-postal" type="text" placeholder="Postal code, city, or address"></div>
+        </div>
+        <button class="segbtn" type="button" id="segGo" aria-label="Search programs">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+
+      <div class="helper">
+        <span>Distances are measured from McMaster campus unless you set a location.</span>
+        <button type="button" class="js-useloc">Use my location instead</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-inner">
+    <div id="exploreWrap" hidden>
+      <p class="panelhint" style="margin-bottom:10px"><button class="linkbtn" type="button" id="toGuided">Back to guided search</button></p>
+      <div class="tabbar" role="tablist" aria-label="Explore programs">
+        <button class="tabbtn" role="tab" id="tab-pops" aria-selected="true" aria-controls="tp-pops">Who it's for</button>
+        <button class="tabbtn" role="tab" id="tab-modes" aria-selected="false" aria-controls="tp-modes">How to take part</button>
+        <button class="tabbtn" role="tab" id="tab-cost" aria-selected="false" aria-controls="tp-cost">Cost and access</button>
+      </div>
+
+      <div class="tabpanel on" id="tp-pops" role="tabpanel" aria-labelledby="tab-pops">
+        <p class="panelhint">Choose any that apply. Descriptions tell you what each category covers.</p>
+        <div class="tiles" id="tilesPops"></div>
+      </div>
+
+      <div class="tabpanel" id="tp-modes" role="tabpanel" aria-labelledby="tab-modes">
+        <p class="panelhint">Think about which way of taking part would be most workable for you.</p>
+        <div class="tiles" id="tilesModes"></div>
+        <div style="margin-top:22px">
+          <div class="flabel">Distance from your location</div>
+          <div class="rangewrap" style="max-width:320px">
+            <input type="range" class="js-rad" min="2" max="30" step="1" value="30" aria-label="Maximum distance in kilometres">
+            <span class="rangeval js-radval">Any</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="tp-cost" role="tabpanel" aria-labelledby="tab-cost">
+        <p class="panelhint">Filter by what a program costs and what you need before you can join.</p>
+        <div class="tiles" id="tilesCost"></div>
+        <div style="margin-top:22px">
+          <div class="flabel">Access</div>
+          <label class="switch"><input type="checkbox" class="js-noRef"><span class="track" aria-hidden="true"></span>No physician referral needed</label>
+          <label class="switch"><input type="checkbox" class="js-wheel"><span class="track" aria-hidden="true"></span>Wheelchair accessible</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="guided" id="guidedWrap">
+      <h2 class="gtitle">Try a guided search</h2>
+      <p class="gtitlesub">Three quick questions. The count at the bottom updates as you answer, and you can submit at any point.</p>
+      <div class="gnav" id="gnav"></div>
+      <h2 class="gq" id="gq"></h2>
+      <p class="gsub" id="gsub"></p>
+      <div id="gbody"></div>
+      <div class="gfoot">
+        <button class="btn sec" type="button" id="gPrev">Previous question</button>
+        <button class="btn" type="button" id="gNext">Next question</button>
+        <button class="linkbtn" type="button" id="gStart">Start search with current options</button>
+        <span style="flex:1"></span>
+        <button class="linkbtn" type="button" id="exitGuided">Browse all categories instead</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="tally" id="tally"></div>
+      <button class="linkbtn" type="button" id="clearHome">Clear selections</button>
+      <button class="btn" type="button" id="goResults">Submit search</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCREEN 2 ================= -->
+<div class="screen" id="screen-results">
+  <div class="subbar">
+    <div class="subbar-inner">
+      <button class="backbtn" type="button" id="backHome">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        New search
+      </button>
+      <div class="segbar">
+        <div class="seg caret">
+          <label for="ap2">Access point</label>
+          <select id="ap2" class="js-ap">
+            <option value="">Any</option>
+            <option value="in-person">In person</option>
+            <option value="online">Virtually or by phone</option>
+            <option value="hybrid">In person or virtual</option>
+          </select>
+        </div>
+        <div class="seg">
+          <label for="kw2">Keyword</label>
+          <input id="kw2" class="js-q" type="search" placeholder="Search these results">
+        </div>
+        <div class="seg">
+          <label for="loc2">Location</label>
+          <div class="locslot" data-slot="results"><input id="loc2" class="js-postal" type="text" placeholder="Postal code or address"></div>
+        </div>
+        <button class="segbtn" type="button" aria-label="Search" id="segGo2">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chiprow" id="chiprow"></div>
+
+  <main class="shell">
+    <div class="viewtoggle" role="group" aria-label="Switch view">
+      <button type="button" id="vList" aria-pressed="true">List</button>
+      <button type="button" id="vMap" aria-pressed="false">Map</button>
+    </div>
+
+    <aside class="rail" id="rail">
+      <button class="savedbtn" type="button" id="viewSaved">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+        <span id="savedCount">View saved (0)</span>
+      </button>
+      <div class="railhead">Filters <button class="reset" id="reset" type="button">Clear all</button></div>
+
+      <div class="fgroup">
+        <div class="flabel">Distance</div>
+        <div class="rangewrap">
+          <input type="range" class="js-rad" min="2" max="30" step="1" value="30" aria-label="Maximum distance in kilometres">
+          <span class="rangeval js-radval">Any</span>
+        </div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Who it's for</div>
+        <div class="chips" data-chips="pops"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Access type</div>
+        <div class="chips" data-chips="modes"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Cost</div>
+        <div class="chips" data-chips="costs"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Access needs</div>
+        <label class="switch"><input type="checkbox" class="js-noRef"><span class="track" aria-hidden="true"></span>No physician referral needed</label>
+        <label class="switch"><input type="checkbox" class="js-wheel"><span class="track" aria-hidden="true"></span>Wheelchair accessible</label>
+      </div>
+    </aside>
+
+    <section class="results" id="results">
+      <div class="resulthead">
+        <div class="count" id="count"></div>
+        <div class="sortwrap">Sort by
+          <select class="sortsel" id="sort" aria-label="Sort results">
+            <option value="dist">Nearest</option>
+            <option value="rec">Recommended</option>
+            <option value="name">Name A to Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <aside class="mappane" id="mappane">
+      <div class="mapcard">
+        <div id="map"></div>
+        <div class="onlinepane" id="onlinepane"></div>
+        <div class="mapnote hide" id="mapnote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>
+          <span id="mapnotetext"></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+
+
+<!-- ================= TERMS ================= -->
+<div class="screen" id="screen-terms">
+  <div class="legaldoc">
+    <h1 class="doctitle">Terms of Service</h1>
+    <p class="docsub">Exercise Hub</p>
+    <hr class="rule">
+
+    <p class="partyblock">
+      <b>Operator:</b> Curnew Health<br>
+      <b>Address for notices:</b> 232 Cannon Street East, Suite 2A, Hamilton, Ontario, Canada L8L 0A9<br>
+      <b>Electronic mail:</b> drcurnewvolunteering@gmail.com<br>
+      <b>Effective date:</b> August 6, 2026 &nbsp;&nbsp;<b>Last revised:</b> August 6, 2026 &nbsp;&nbsp;<b>Version:</b> 1.0
+    </p>
+
+    <p class="lead">These Terms of Service (the "<b>Terms</b>") constitute a legally binding agreement between you ("<b>you</b>," "<b>your</b>," or "<b>User</b>") and the operator identified above, together with its affiliates, principals, directors, officers, employees, agents, contractors, contributors, and volunteers (collectively, "<b>Curnew Health</b>," "<b>we</b>," "<b>us</b>," or "<b>our</b>"), governing your access to and use of the Exercise Hub website, together with all associated pages, features, functionality, data, and content made available through it (collectively, the "<b>Service</b>"). Please read these Terms carefully and retain a copy for your records.</p>
+
+    <p class="caps">Please read sections 13, 14, 15, 16, and 17 carefully. Those sections disclaim warranties, require you to assume the risks of physical activity, require you to release and indemnify us, limit our liability to you, and require that most disputes between you and Curnew Health be resolved by individual binding arbitration rather than by court proceeding or class action, in each case to the fullest extent permitted by applicable law. Section 17.8 sets out your right to opt out of the arbitration provision within thirty days.</p>
+
+    <div class="toc">
+      <h3>Contents</h3>
+      <ol>
+        <li><button type="button" data-scroll="s1">Acceptance of Terms</button></li>
+        <li><button type="button" data-scroll="s2">Definitions</button></li>
+        <li><button type="button" data-scroll="s3">Eligibility and Authorized Use</button></li>
+        <li><button type="button" data-scroll="s4">Description of the Service</button></li>
+        <li><button type="button" data-scroll="s5">No Medical Advice; No Professional Relationship</button></li>
+        <li><button type="button" data-scroll="s6">Listings, Accuracy, and Absence of Endorsement</button></li>
+        <li><button type="button" data-scroll="s7">Acceptable Use</button></li>
+        <li><button type="button" data-scroll="s8">Intellectual Property</button></li>
+        <li><button type="button" data-scroll="s9">Feedback and User Submissions</button></li>
+        <li><button type="button" data-scroll="s10">Third-Party Services and Links</button></li>
+        <li><button type="button" data-scroll="s11">Privacy and Electronic Communications</button></li>
+        <li><button type="button" data-scroll="s12">Accessibility</button></li>
+        <li><button type="button" data-scroll="s13">Disclaimer of Warranties</button></li>
+        <li><button type="button" data-scroll="s14">Assumption of Risk</button></li>
+        <li><button type="button" data-scroll="s15">Release and Waiver of Claims</button></li>
+        <li><button type="button" data-scroll="s16">Limitation of Liability and Indemnification</button></li>
+        <li><button type="button" data-scroll="s17">Dispute Resolution; Binding Arbitration; Class Action Waiver</button></li>
+        <li><button type="button" data-scroll="s18">Removal Requests and Corrections</button></li>
+        <li><button type="button" data-scroll="s19">Intellectual Property Complaints</button></li>
+        <li><button type="button" data-scroll="s20">Modification of These Terms</button></li>
+        <li><button type="button" data-scroll="s21">Suspension and Termination</button></li>
+        <li><button type="button" data-scroll="s22">Governing Law and Jurisdiction</button></li>
+        <li><button type="button" data-scroll="s23">Notices</button></li>
+        <li><button type="button" data-scroll="s24">Severability and Waiver</button></li>
+        <li><button type="button" data-scroll="s25">General Provisions</button></li>
+        <li><button type="button" data-scroll="s26">Contact Information</button></li>
+      </ol>
+    </div>
+
+    <h2 id="s1">1. Acceptance of Terms</h2>
+    <p class="clause">1.1 By accessing, browsing, or otherwise using the Service in any manner, you acknowledge that you have read, understood, and agree to be bound by these Terms and by all additional terms, policies, guidelines, and notices incorporated herein by reference.</p>
+    <p class="clause">1.2 If you do not agree to these Terms in their entirety, you must not access or use the Service and must discontinue all use immediately.</p>
+    <p class="clause">1.3 If you access or use the Service on behalf of an organization, clinic, employer, or other person, you represent and warrant that you have full legal capacity and authority to bind that party to these Terms, and references herein to "you" shall be deemed to include that party.</p>
+    <p class="clause">1.4 You agree that your electronic affirmation of these Terms through your use of the Service has the same legal force and effect as a handwritten signature and satisfies any requirement that an agreement be in writing.</p>
+    <p class="clause">1.5 Your continued use of the Service following the posting of any amendment to these Terms constitutes your acceptance of that amendment, as further provided in Section 20.</p>
+
+    <h2 id="s2">2. Definitions</h2>
+    <p class="clause">2.1 "<b>Applicable Law</b>" means all statutes, regulations, by-laws, orders, judgments, and rules of common law or equity in force from time to time in the Province of Ontario and the federal laws of Canada applicable therein.</p>
+    <p class="clause">2.2 "<b>Content</b>" means all text, data, Listings, descriptions, categories, taxonomies, coordinates, images, graphics, layouts, compilations, software, and other materials made available through the Service, whether supplied by Curnew Health or by any third party.</p>
+    <p class="clause">2.3 "<b>Listing</b>" means any entry in the Service describing a program, class, service, facility, organization, or activity, including any associated description, schedule, fee information, eligibility criterion, referral requirement, accessibility notation, contact particular, or geographic coordinate.</p>
+    <p class="clause">2.4 "<b>Provider</b>" means any third party that operates, delivers, hosts, sponsors, funds, or is otherwise associated with a program or service that is the subject of a Listing.</p>
+    <p class="clause">2.5 "<b>Third-Party Services</b>" means any application programming interface, mapping service, geolocation service, hosting service, content delivery network, analytics service, or other product or service operated by a party other than Curnew Health that is embedded in, linked from, or otherwise accessed through the Service.</p>
+    <p class="clause">2.6 "<b>Feedback</b>" has the meaning ascribed to it in Section 9.1.</p>
+
+    <h2 id="s3">3. Eligibility and Authorized Use</h2>
+    <p class="clause">3.1 The Service is intended for use by individuals who have attained the age of majority in their jurisdiction of residence. A person who has not attained the age of majority may use the Service only with the involvement, consent, and supervision of a parent or legal guardian who agrees to be bound by these Terms on that person's behalf.</p>
+    <p class="clause">3.2 The Service is directed to residents of and visitors to the City of Hamilton and the surrounding region in the Province of Ontario, Canada. We make no representation that the Service or any Content is appropriate, lawful, or available for use in any other jurisdiction, and access from any territory where such access or the Content would be unlawful is prohibited.</p>
+    <p class="clause">3.3 You are solely responsible for obtaining and maintaining, at your own expense, all equipment, software, and connectivity necessary to access the Service, and for all costs associated therewith.</p>
+    <p class="clause">3.4 The Service does not require the creation of an account. Where any credential is issued to you in the future, you shall be responsible for maintaining its confidentiality and for all activity occurring thereunder.</p>
+
+    <h2 id="s4">4. Description of the Service</h2>
+    <p class="clause">4.1 The Service is a free, publicly accessible informational directory that aggregates and displays information concerning exercise, physical activity, rehabilitation, and related community programs.</p>
+    <p class="clause">4.2 The Service is provided as a convenience and as a general informational resource only. It is not a booking service, registration service, referral service, triage service, clinical decision support tool, medical device, or health care service of any kind, and it is not intended to be relied upon in the diagnosis, cure, mitigation, treatment, or prevention of any disease or condition.</p>
+    <p class="clause">4.3 Curnew Health does not act as agent, broker, intermediary, or representative of any Provider or User, and no agency, partnership, joint venture, employment, or fiduciary relationship arises between Curnew Health and any Provider or User by reason of the Service or these Terms.</p>
+    <p class="clause">4.4 We reserve the right at any time and from time to time to modify, suspend, discontinue, limit, or restrict, temporarily or permanently, the Service or any part, feature, or Listing thereof, with or without notice. You agree that we shall have no liability to you or to any third party for any such modification, suspension, discontinuance, limitation, or restriction.</p>
+
+    <h2 id="s5">5. No Medical Advice; No Professional Relationship</h2>
+    <p class="clause">5.1 The Content is provided for general informational purposes only and does not constitute medical, clinical, diagnostic, therapeutic, rehabilitative, nutritional, psychological, or other professional advice.</p>
+    <p class="clause caps">5.2 Your access to or use of the service does not create a physician-patient, practitioner-patient, therapist-patient, or any other professional or fiduciary relationship between you and Curnew Health or any of its principals, employees, contributors, or volunteers.</p>
+    <p class="clause">5.3 You should always seek the advice of your physician or another duly qualified health professional with any question you may have regarding a medical condition, symptom, medication, or course of treatment, and before commencing, modifying, resuming, or discontinuing any exercise or physical activity program. You should never disregard, avoid, or delay obtaining professional medical advice by reason of anything you have read or accessed on the Service.</p>
+    <p class="clause caps">5.4 If you believe you may be experiencing a medical emergency, call 911 or proceed immediately to the nearest emergency department. Do not rely on the service in any emergency or urgent circumstance.</p>
+    <p class="clause">5.5 Nothing contained in the Service constitutes a representation that any program is safe, suitable, effective, or appropriate for you or for any particular individual, condition, or circumstance.</p>
+
+    <h2 id="s6">6. Listings, Accuracy, and Absence of Endorsement</h2>
+    <p class="clause">6.1 Listings are compiled from publicly available sources, from information supplied by Providers, and from information supplied by members of the public. Curnew Health does not independently audit, verify, validate, inspect, accredit, or certify any Listing, Provider, facility, program, instructor, credential, insurance coverage, or safety practice.</p>
+    <p class="clause">6.2 Information contained in Listings, including schedules, hours, fees, eligibility criteria, referral requirements, accessibility features, staffing, contact particulars, and geographic coordinates, is subject to change without notice and may at any time be incomplete, inaccurate, outdated, superseded, or erroneous. Geographic coordinates and distance calculations are approximate and are provided for orientation only.</p>
+    <p class="clause caps">6.3 You are solely responsible for independently verifying all information directly with the applicable provider before attending, registering for, paying for, or otherwise relying upon any program.</p>
+    <p class="clause">6.4 The inclusion of any Listing does not constitute an endorsement, recommendation, referral, approval, accreditation, certification, sponsorship, or warranty of any kind by Curnew Health in respect of the Provider or the program described, nor any representation as to its quality, safety, legality, suitability, or availability. The omission of any program from the Service does not constitute a negative assessment of that program.</p>
+    <p class="clause">6.5 Any transaction, communication, registration, attendance, payment, or other dealing between you and a Provider is solely between you and that Provider. Curnew Health is not a party to any such dealing and shall have no responsibility or liability arising therefrom, including in respect of fees, refunds, cancellations, waiting lists, injuries, discrimination, or the conduct of any person.</p>
+
+    <h2 id="s7">7. Acceptable Use</h2>
+    <p class="clause">7.1 You agree to use the Service only for lawful purposes and in accordance with these Terms.</p>
+    <p class="clause">7.2 You shall not, and shall not permit, assist, or facilitate any third party to:</p>
+    <p class="sub">(a) scrape, harvest, crawl, index, mirror, frame, or systematically extract Content by automated or manual means, except by a conventional search engine operating in accordance with our published directives;</p>
+    <p class="sub">(b) reproduce, duplicate, copy, sell, resell, license, sublicense, distribute, or otherwise commercially exploit the Service or any Content;</p>
+    <p class="sub">(c) interfere with, disrupt, overload, or impair the integrity, security, or performance of the Service or any related network, server, or infrastructure;</p>
+    <p class="sub">(d) attempt to gain unauthorized access to any portion of the Service or to any system or network connected thereto;</p>
+    <p class="sub">(e) introduce any virus, worm, trojan horse, malicious code, or other harmful component;</p>
+    <p class="sub">(f) circumvent, disable, or otherwise interfere with any security-related feature or any feature enforcing limitations on use;</p>
+    <p class="sub">(g) use the Service to transmit unsolicited commercial electronic messages, or to harass, defame, impersonate, or stalk any person, or to violate the privacy or other rights of any person; or</p>
+    <p class="sub">(h) use the Service in any manner that violates Applicable Law or infringes the rights of any third party.</p>
+    <p class="clause">7.3 We reserve the right, but assume no obligation, to investigate any suspected contravention of this Section 7 and to take such action as we deem appropriate, including restricting or terminating access, preserving records, and reporting the matter to law enforcement or other competent authorities.</p>
+
+    <h2 id="s8">8. Intellectual Property</h2>
+    <p class="clause">8.1 As between you and Curnew Health, the Service and all Content, including the selection, arrangement, coordination, and compilation thereof, together with all trade-marks, logos, trade names, design elements, and other proprietary indicia displayed thereon, are owned by or licensed to Curnew Health and are protected by copyright, trade-mark, and other intellectual property laws.</p>
+    <p class="clause">8.2 Subject to your continued compliance with these Terms, Curnew Health grants you a limited, revocable, non-exclusive, non-transferable, non-sublicensable licence to access and use the Service for your own personal, non-commercial informational purposes. Health professionals and community organizations may additionally use the Service in the ordinary course of assisting patients or clients, provided that such use is not for resale, redistribution, or the creation of a competing directory or database.</p>
+    <p class="clause">8.3 All rights not expressly granted herein are reserved. No licence is granted by implication, estoppel, or otherwise.</p>
+    <p class="clause">8.4 Trade-marks, trade names, and logos of Providers and of Third-Party Services displayed on the Service remain the property of their respective owners and are displayed for identification purposes only.</p>
+
+    <h2 id="s9">9. Feedback and User Submissions</h2>
+    <p class="clause">9.1 You may from time to time submit suggestions, corrections, proposed Listings, comments, or other information to us (collectively, "<b>Feedback</b>"). You are not required to provide Feedback, and you should not submit any Feedback that you regard as confidential or proprietary.</p>
+    <p class="clause">9.2 You hereby grant Curnew Health a perpetual, irrevocable, worldwide, royalty-free, fully paid-up, transferable, and sublicensable licence to use, reproduce, modify, adapt, publish, translate, distribute, and display any Feedback in any medium and for any purpose, without attribution, compensation, or further consent.</p>
+    <p class="clause">9.3 You represent and warrant that you have all rights necessary to grant the foregoing licence and that the Feedback does not infringe the rights of any third party, does not contain personal health information respecting any identifiable individual, and is not confidential.</p>
+    <p class="clause">9.4 We assume no obligation to review, publish, retain, or respond to any Feedback, and we may remove or decline to act upon any submission at our sole discretion.</p>
+
+    <h2 id="s10">10. Third-Party Services and Links</h2>
+    <p class="clause">10.1 The Service incorporates, links to, and displays Third-Party Services, including mapping, geocoding, place-search, directions, tile-rendering, and font-delivery services. Your use of any Third-Party Service is governed by the terms of service and privacy policy of the applicable third party, which you are responsible for reviewing.</p>
+    <p class="clause">10.2 Curnew Health does not control, endorse, monitor, or assume responsibility for any Third-Party Service or for any content, product, service, policy, practice, availability, accuracy, or act or omission of any third party.</p>
+    <p class="clause">10.3 Links to external websites are provided for convenience only and do not signify approval or endorsement of the linked site or its operator. We reserve the right to remove any link at any time.</p>
+
+    <h2 id="s11">11. Privacy and Electronic Communications</h2>
+    <p class="clause">11.1 Our collection, use, disclosure, and retention of personal information in connection with the Service are governed by our Privacy Policy, which is incorporated into and forms part of these Terms by reference. By using the Service you acknowledge that you have had the opportunity to review the Privacy Policy.</p>
+    <p class="clause">11.2 The Service does not require registration and does not solicit the submission of personal health information. You are strongly advised not to transmit personal health information to us through the Service or by electronic mail.</p>
+    <p class="clause">11.3 Electronic mail is not a secure medium of communication. Any communication you send to us by electronic mail is sent at your own risk, and you consent to our replying by the same means.</p>
+    <p class="clause">11.4 By contacting us, you consent to receive electronic messages from us in reply and in connection with your inquiry for the purposes of Canada's anti-spam legislation. You may withdraw that consent at any time by notifying us at the address set out in Section 23.</p>
+    <p class="clause">11.5 In the event of a conflict between these Terms and the Privacy Policy in respect of the handling of personal information, the Privacy Policy governs.</p>
+
+    <h2 id="s12">12. Accessibility</h2>
+    <p class="clause">12.1 Curnew Health endeavours to make the Service usable by persons with disabilities and to have regard to the <i>Accessibility for Ontarians with Disabilities Act, 2005</i> and the regulations thereunder.</p>
+    <p class="clause">12.2 Accessibility notations appearing in Listings are supplied by Providers or derived from publicly available sources and are not verified by Curnew Health. Section 6 applies to such notations in the same manner as to all other Listing information.</p>
+    <p class="clause">12.3 If you encounter a barrier in accessing the Service, or require Content in an alternative format, please contact us at the address set out in Section 26 and we will endeavour to accommodate your request.</p>
+
+    <h2 id="s13">13. Disclaimer of Warranties</h2>
+    <p class="clause caps">13.1 The service and all content are provided on an "as is," "as available," and "with all faults" basis, without warranty, representation, condition, or guarantee of any kind, whether express, implied, statutory, collateral, or otherwise.</p>
+    <p class="clause caps">13.2 To the fullest extent permitted by applicable law, Curnew Health expressly disclaims all warranties and conditions, including any implied warranties or conditions of merchantability, merchantable quality, fitness for a particular purpose, durability, title, non-infringement, accuracy, completeness, currency, and quiet enjoyment, and any warranty or condition arising by statute, course of dealing, usage of trade, or otherwise.</p>
+    <p class="clause caps">13.3 Without limiting the foregoing, Curnew Health does not warrant that the service will be uninterrupted, timely, secure, or error-free; that defects will be corrected; that the service or any server through which it is made available is free of viruses or other harmful components; or that any content, listing, coordinate, distance, schedule, fee, or eligibility criterion is accurate, complete, current, or reliable.</p>
+    <p class="clause">13.4 No advice or information, whether oral or written, obtained by you from Curnew Health or through the Service shall create any warranty not expressly stated in these Terms.</p>
+    <p class="clause">13.5 Certain jurisdictions do not permit the exclusion of specified warranties or conditions. To the extent such exclusion is not permitted, the foregoing exclusions apply to the maximum extent permitted by Applicable Law, and any implied warranty or condition that cannot lawfully be excluded is limited in duration to the minimum period permitted by Applicable Law.</p>
+
+    <h2 id="s14">14. Assumption of Risk</h2>
+    <p class="clause">14.1 You acknowledge that physical activity and exercise carry inherent and significant risks, including musculoskeletal strain, sprain, and fracture; cardiovascular and cerebrovascular events; heat illness; falls; aggravation of pre-existing conditions, whether known or unknown; permanent disability; and death.</p>
+    <p class="clause caps">14.2 You knowingly, freely, and voluntarily assume all such risks, both known and unknown, arising from or relating to your participation in any program or activity that you locate, identify, or learn of through the service, and you accept full and sole responsibility for your own health, safety, and wellbeing.</p>
+    <p class="clause">14.3 You represent that you have obtained, or will obtain prior to participation, appropriate clearance from a qualified health professional as to your fitness to participate in any program you may pursue.</p>
+
+    <h2 id="s15">15. Release and Waiver of Claims</h2>
+    <p class="clause caps">15.1 To the fullest extent permitted by applicable law, you hereby irrevocably release, remise, waive, discharge, and covenant not to sue Curnew Health and each of its affiliates, principals, directors, officers, employees, agents, contractors, contributors, volunteers, successors, and assigns from and against any and all claims, demands, actions, causes of action, suits, proceedings, debts, liabilities, damages, losses, costs, and expenses of every kind and nature, whether known or unknown, foreseen or unforeseen, present or future, in contract, tort, negligence, statute, or otherwise, arising out of or relating in any way to your access to or use of the service, your reliance upon any content, or your participation in any program or activity identified through the service.</p>
+    <p class="clause">15.2 You acknowledge that this release is intended to be as broad and inclusive as is permitted by Applicable Law, and that if any portion hereof is held invalid, the balance shall continue in full force and effect.</p>
+    <p class="clause">15.3 Nothing in this Section 15 operates to release, waive, or limit any liability that cannot lawfully be released, waived, or limited, and nothing herein purports to limit the rights of a person who has not attained the age of majority, or of a parent or guardian acting on that person's behalf, beyond what is permitted by Applicable Law.</p>
+
+    <h2 id="s16">16. Limitation of Liability and Indemnification</h2>
+    <p class="clause caps">16.1 To the fullest extent permitted by applicable law, in no event shall Curnew Health or any of its affiliates, principals, directors, officers, employees, agents, contractors, contributors, or volunteers be liable for any indirect, incidental, special, exemplary, punitive, aggravated, or consequential damages, or for any loss of profits, revenue, data, goodwill, opportunity, or anticipated savings, or for any personal injury, bodily injury, emotional distress, or death, arising out of or relating to these terms or the service, whether founded in contract, tort, negligence, strict liability, statute, or any other theory, and whether or not Curnew Health has been advised of the possibility of such damages.</p>
+    <p class="clause caps">16.2 To the fullest extent permitted by applicable law, the aggregate liability of Curnew Health arising out of or relating to these terms or the service, from all causes of action and under all theories of liability, shall not exceed one hundred Canadian dollars (CAD $100.00).</p>
+    <p class="clause">16.3 The limitations set out in this Section 16 apply notwithstanding the failure of any essential purpose of any limited remedy, and reflect a reasonable allocation of risk between the parties in consideration of the Service being made available to you at no charge.</p>
+    <p class="clause">16.4 You agree to indemnify, defend, and hold harmless Curnew Health and each of its affiliates, principals, directors, officers, employees, agents, contractors, contributors, and volunteers from and against any and all claims, liabilities, damages, losses, costs, and expenses, including reasonable legal fees on a full indemnity basis, arising out of or relating to your use of the Service, your breach of these Terms, your violation of Applicable Law, or your infringement of the rights of any third party.</p>
+    <p class="clause">16.5 Certain jurisdictions do not permit the exclusion or limitation of liability for specified damages. To the extent such exclusion or limitation is not permitted, our liability is limited to the maximum extent permitted by Applicable Law.</p>
+
+    <h2 id="s17">17. Dispute Resolution; Binding Arbitration; Class Action Waiver</h2>
+    <p class="clause">17.1 <i>Informal resolution.</i> Prior to commencing any formal proceeding, you agree to deliver written notice of the dispute to us at the address set out in Section 23, describing the nature and basis of the claim and the relief sought, and to negotiate in good faith for a period of thirty (30) days following receipt of such notice.</p>
+    <p class="clause">17.2 <i>Agreement to arbitrate.</i> Except as expressly provided in Sections 17.4 and 17.8, any dispute, controversy, or claim arising out of, relating to, or in connection with these Terms or the Service, including in respect of their formation, existence, breach, termination, enforcement, interpretation, validity, or enforceability, that is not resolved pursuant to Section 17.1 shall be referred to and finally resolved by private, confidential, and binding arbitration before a single arbitrator pursuant to the <i>Arbitration Act, 1991</i> (Ontario), as amended.</p>
+    <p class="clause">17.3 <i>Procedure.</i> The seat of the arbitration shall be Hamilton, Ontario, and the language of the arbitration shall be English. The arbitrator shall be selected by mutual agreement of the parties, failing which the arbitrator shall be appointed in accordance with the said Act. The award of the arbitrator shall be final and binding upon the parties, and judgment thereon may be entered in any court of competent jurisdiction. Each party shall bear its own costs of the arbitration unless the arbitrator determines otherwise.</p>
+    <p class="clause">17.4 <i>Exceptions.</i> Notwithstanding Section 17.2, either party may (a) bring an individual claim in a court of competent jurisdiction sitting in small claims, and (b) seek interim, injunctive, or other equitable relief from a court of competent jurisdiction to prevent the actual or threatened infringement or misappropriation of intellectual property or unauthorized access to the Service.</p>
+    <p class="clause caps">17.5 Class action waiver. All disputes shall be brought solely in your individual capacity and not as a plaintiff or class member in any purported class, collective, consolidated, coordinated, or representative proceeding. The arbitrator shall have no authority to consolidate the claims of multiple parties or to preside over any form of representative or class proceeding.</p>
+    <p class="clause">17.6 <i>Limitation period.</i> To the fullest extent permitted by Applicable Law, any claim arising out of or relating to these Terms or the Service must be commenced within one (1) year after the cause of action accrues, failing which such claim is permanently barred, save where a longer period is prescribed by Applicable Law and may not be varied by agreement.</p>
+    <p class="clause">17.7 <i>Limits and severability.</i> This Section 17 applies only to the extent permitted by Applicable Law. Nothing herein derogates from any right conferred upon you by the <i>Consumer Protection Act, 2002</i> (Ontario) or by other consumer protection legislation, including any right to commence or participate in a proceeding in court that such legislation preserves notwithstanding an agreement to arbitrate. If any portion of this Section 17 is found to be unenforceable, that portion shall be severed and the remainder shall continue to apply, and any dispute not capable of resolution by arbitration shall be determined exclusively by the courts of the Province of Ontario.</p>
+    <p class="clause">17.8 <i>Right to opt out.</i> You may elect to opt out of the arbitration provision and class action waiver set out in Sections 17.2 and 17.5 by delivering written notice of that election to us at the address set out in Section 23 within thirty (30) days after you first access the Service. Such notice must state your name, your address, and your intention to opt out. An election to opt out does not affect any other provision of these Terms, and no adverse consequence shall follow from it.</p>
+
+    <h2 id="s18">18. Removal Requests and Corrections</h2>
+    <p class="clause">18.1 If your program is featured here and you would like it removed or any details corrected, please contact us at drcurnewvolunteering@gmail.com.</p>
+    <p class="clause">18.2 We endeavour to action verified removal and correction requests promptly upon receipt. We may require reasonable confirmation that the requesting party is authorized to act on behalf of the Provider concerned.</p>
+    <p class="clause">18.3 The removal of a Listing does not give rise to any claim, entitlement, or liability, and we reserve the right to add, amend, decline to add, or remove any Listing at our sole discretion, for any reason or for no reason, without notice.</p>
+
+    <h2 id="s19">19. Intellectual Property Complaints</h2>
+    <p class="clause">19.1 We respect the intellectual property rights of others. If you believe that Content available through the Service infringes a copyright, trade-mark, or other right in which you hold an interest, please notify us at the address set out in Section 23.</p>
+    <p class="clause">19.2 Your notice should identify the work or mark alleged to have been infringed, identify the Content alleged to be infringing with sufficient particularity to permit us to locate it, provide your contact particulars, and include a statement that you have a good faith belief that the use complained of is not authorized by the rights holder, its agent, or Applicable Law.</p>
+    <p class="clause">19.3 We may remove or disable access to Content that is the subject of a notice under this Section pending resolution, and we may terminate access for any person determined to be a repeat infringer.</p>
+
+    <h2 id="s20">20. Modification of These Terms</h2>
+    <p class="clause">20.1 We reserve the right to amend, restate, supplement, or replace these Terms at any time in our sole discretion. The revised Terms take effect upon posting to the Service, and the "Last revised" date and version number set out above will be updated accordingly.</p>
+    <p class="clause">20.2 It is your responsibility to review these Terms periodically. Your continued access to or use of the Service after the effective date of any revision constitutes your acceptance of the revised Terms. If you do not agree to any revision, your sole and exclusive remedy is to discontinue use of the Service.</p>
+    <p class="clause">20.3 Where a revision materially and adversely affects your rights, we will endeavour to provide reasonable prominent notice on the Service, though no failure to do so shall give rise to any liability.</p>
+
+    <h2 id="s21">21. Suspension and Termination</h2>
+    <p class="clause">21.1 We may suspend, restrict, or terminate your access to the Service, in whole or in part, at any time, with or without cause and with or without notice, and without liability to you.</p>
+    <p class="clause">21.2 Sections 4.3, 5, 6, 7.3, 8, 9, 10, 13, 14, 15, 16, 17, 19, 22, 23, 24, and 25, together with any other provision that by its nature is intended to survive, shall survive any termination or expiry of these Terms.</p>
+
+    <h2 id="s22">22. Governing Law and Jurisdiction</h2>
+    <p class="clause">22.1 These Terms and any dispute arising out of or relating to them or to the Service shall be governed by and construed in accordance with the laws of the Province of Ontario and the federal laws of Canada applicable therein, without regard to any conflict of laws principle that would result in the application of the law of another jurisdiction.</p>
+    <p class="clause">22.2 Subject to Section 17, the parties irrevocably attorn to the exclusive jurisdiction of the courts of the Province of Ontario sitting in the City of Hamilton, and to the courts of appeal therefrom.</p>
+    <p class="clause">22.3 The United Nations Convention on Contracts for the International Sale of Goods does not apply to these Terms.</p>
+    <p class="clause">22.4 The parties have required that these Terms and all related documents be drawn up in the English language. Les parties ont exig&eacute; que la pr&eacute;sente convention et tous les documents qui s'y rattachent soient r&eacute;dig&eacute;s en langue anglaise.</p>
+
+    <h2 id="s23">23. Notices</h2>
+    <p class="clause">23.1 Notices to Curnew Health under these Terms shall be delivered in writing to the address for notices set out at the head of these Terms, or by electronic mail to drcurnewvolunteering@gmail.com, and shall be deemed received on the next business day following delivery or transmission.</p>
+    <p class="clause">23.2 Notices to you may be given by posting to the Service, and shall be deemed received upon posting. You are responsible for keeping any contact particulars you provide to us current.</p>
+
+    <h2 id="s24">24. Severability and Waiver</h2>
+    <p class="clause">24.1 If any provision of these Terms is held to be invalid, illegal, or unenforceable in whole or in part, that provision shall be severed or read down only to the extent necessary, and the remaining provisions shall continue in full force and effect.</p>
+    <p class="clause">24.2 No failure or delay by Curnew Health in exercising any right, power, or remedy under these Terms shall operate as a waiver thereof, and no single or partial exercise shall preclude any further exercise of that or any other right, power, or remedy. No waiver is effective unless made in writing.</p>
+
+    <h2 id="s25">25. General Provisions</h2>
+    <p class="clause">25.1 <i>Entire agreement.</i> These Terms constitute the entire agreement between you and Curnew Health in respect of the Service and supersede all prior and contemporaneous understandings, communications, representations, and agreements, whether oral or written, in respect of the subject matter hereof.</p>
+    <p class="clause">25.2 <i>Assignment.</i> You may not assign or transfer these Terms or any right or obligation hereunder without our prior written consent. We may assign these Terms without restriction. These Terms enure to the benefit of and are binding upon the parties and their respective successors and permitted assigns.</p>
+    <p class="clause">25.3 <i>No third-party beneficiaries.</i> Save in respect of the persons released and indemnified under Sections 15 and 16, these Terms do not confer any right or remedy upon any person other than the parties hereto.</p>
+    <p class="clause">25.4 <i>Force majeure.</i> Curnew Health shall not be liable for any failure or delay in performance arising from any cause beyond its reasonable control.</p>
+    <p class="clause">25.5 <i>Interpretation.</i> Headings are inserted for convenience of reference only and shall not affect the interpretation of these Terms. The words "including" and "includes" are to be read as being followed by the words "without limitation." References to the singular include the plural and vice versa. These Terms shall not be construed against any party by reason of that party having drafted them.</p>
+    <p class="clause">25.6 <i>Relationship of the parties.</i> Nothing in these Terms constitutes either party the agent, partner, or joint venturer of the other.</p>
+    <p class="clause">25.7 <i>Counterparts and electronic delivery.</i> Any notice or agreement contemplated by these Terms may be delivered electronically and shall have the same effect as delivery of an original.</p>
+
+    <h2 id="s26">26. Contact Information</h2>
+    <p class="clause">26.1 Questions, notices, accessibility requests, removal requests, and correction requests concerning the Service or these Terms may be directed to Curnew Health at drcurnewvolunteering@gmail.com, or in writing to the address for notices set out at the head of these Terms.</p>
+
+    <div class="backwrap"><button class="btn sec" type="button" id="termsBack">Back to search</button></div>
+  </div>
+</div>
+
+<!-- ================= PRIVACY ================= -->
+<div class="screen" id="screen-privacy">
+  <div class="legaldoc">
+    <h1 class="doctitle">Privacy Policy</h1>
+    <p class="docsub">Exercise Hub</p>
+    <hr class="rule">
+
+    <p class="partyblock">
+      <b>Organization:</b> Curnew Health<br>
+      <b>Address:</b> 232 Cannon Street East, Suite 2A, Hamilton, Ontario, Canada L8L 0A9<br>
+      <b>Privacy Officer:</b> drcurnewvolunteering@gmail.com<br>
+      <b>Effective date:</b> August 6, 2026 &nbsp;&nbsp;<b>Last revised:</b> August 6, 2026 &nbsp;&nbsp;<b>Version:</b> 1.0
+    </p>
+
+    <p class="lead">Curnew Health ("<b>we</b>," "<b>us</b>," or "<b>our</b>") operates the Exercise Hub website (the "<b>Service</b>"). This Privacy Policy (the "<b>Policy</b>") describes how we collect, use, disclose, and safeguard personal information in connection with the Service, and the choices available to you. This Policy forms part of, and should be read together with, our Terms of Service.</p>
+
+    <p class="caps">The Service is an informational directory. It does not require an account, and it is not intended to receive personal health information. Please do not send us information about your health, your diagnosis, or your treatment through this website or by electronic mail.</p>
+
+    <div class="toc">
+      <h3>Contents</h3>
+      <ol>
+        <li><button type="button" data-scroll="p1">Introduction and Scope</button></li>
+        <li><button type="button" data-scroll="p2">Definitions</button></li>
+        <li><button type="button" data-scroll="p3">Information We Collect</button></li>
+        <li><button type="button" data-scroll="p4">Purposes of Collection and Use</button></li>
+        <li><button type="button" data-scroll="p5">Consent</button></li>
+        <li><button type="button" data-scroll="p6">Cookies, Local Storage, and Similar Technologies</button></li>
+        <li><button type="button" data-scroll="p7">Third-Party Services and Service Providers</button></li>
+        <li><button type="button" data-scroll="p8">Disclosure of Personal Information</button></li>
+        <li><button type="button" data-scroll="p9">Storage, Processing, and Cross-Border Transfer</button></li>
+        <li><button type="button" data-scroll="p10">Retention</button></li>
+        <li><button type="button" data-scroll="p11">Safeguards</button></li>
+        <li><button type="button" data-scroll="p12">Your Rights of Access, Correction, and Withdrawal</button></li>
+        <li><button type="button" data-scroll="p13">Young Persons</button></li>
+        <li><button type="button" data-scroll="p14">Personal Health Information</button></li>
+        <li><button type="button" data-scroll="p15">Complaints and Oversight</button></li>
+        <li><button type="button" data-scroll="p16">Changes to This Policy</button></li>
+        <li><button type="button" data-scroll="p17">Contact and Privacy Officer</button></li>
+      </ol>
+    </div>
+
+    <h2 id="p1">1. Introduction and Scope</h2>
+    <p class="clause">1.1 We are committed to protecting personal information in accordance with the <i>Personal Information Protection and Electronic Documents Act</i> (Canada) and other applicable privacy legislation.</p>
+    <p class="clause">1.2 This Policy applies to personal information collected through the Service. It does not apply to information collected by any third party, including any Provider you contact, or by any third-party website or service that you access from the Service.</p>
+    <p class="clause">1.3 This Policy does not apply to personal health information collected, used, or disclosed by Curnew Health in the course of providing health care, which is governed by the <i>Personal Health Information Protection Act, 2004</i> (Ontario) and by our separate clinical privacy practices.</p>
+    <p class="clause">1.4 By using the Service, you acknowledge that you have read and understood this Policy.</p>
+
+    <h2 id="p2">2. Definitions</h2>
+    <p class="clause">2.1 "<b>Personal information</b>" means information about an identifiable individual, but does not include business contact information used solely for the purpose of communicating with an individual in relation to their employment, business, or profession.</p>
+    <p class="clause">2.2 "<b>Personal health information</b>" has the meaning given to that term in the <i>Personal Health Information Protection Act, 2004</i> (Ontario).</p>
+    <p class="clause">2.3 "<b>Third-Party Service</b>" means any product or service operated by a party other than Curnew Health that is embedded in, linked from, or otherwise accessed through the Service.</p>
+    <p class="clause">2.4 "<b>Listing</b>" means an entry in the Service describing a program, class, service, facility, organization, or activity.</p>
+
+    <h2 id="p3">3. Information We Collect</h2>
+    <p class="clause">3.1 <i>Information you provide voluntarily.</i> If you contact us by electronic mail, we receive your electronic mail address and any information you choose to include in your message, including your name and the particulars of a removal request, correction, or suggested Listing.</p>
+    <p class="clause">3.2 <i>Search inputs.</i> Search terms, filter selections, and a postal code or address that you enter are processed in order to display results. Where a postal code or address is entered, it may be transmitted to a Third-Party Service for the purpose of resolving it to a geographic coordinate.</p>
+    <p class="clause">3.3 <i>Precise location.</i> If, and only if, you affirmatively activate the location feature and grant permission through your browser, your device transmits an approximate geographic coordinate, which is used to sort Listings by distance. You may decline or later revoke this permission through your browser settings at any time.</p>
+    <p class="clause">3.4 <i>Technical information.</i> Our hosting provider and the operators of Third-Party Services may automatically log technical information such as internet protocol address, browser type and version, operating system, referring page, and date and time of access, for the purposes of delivering content, maintaining security, and diagnosing faults.</p>
+    <p class="clause">3.5 <i>Information we do not collect.</i> We do not require or maintain user accounts, and we do not knowingly collect personal health information, financial account information, or government identifiers through the Service.</p>
+    <p class="clause">3.6 <i>Listing information.</i> Information appearing in Listings is drawn from publicly available sources and from information supplied by Providers. Contact particulars in Listings are business contact information and are not personal information for the purposes of applicable privacy legislation.</p>
+
+    <h2 id="p4">4. Purposes of Collection and Use</h2>
+    <p class="clause">4.1 We collect and use information for the following purposes only:</p>
+    <p class="sub">(a) to operate, display, and maintain the Service and to return search results relevant to the location and criteria you select;</p>
+    <p class="sub">(b) to respond to inquiries, removal requests, corrections, and suggested Listings that you send to us;</p>
+    <p class="sub">(c) to maintain the security, availability, and integrity of the Service and to detect, prevent, and investigate misuse;</p>
+    <p class="sub">(d) to understand, in aggregate and non-identifying form, how the Service is used so that it may be improved; and</p>
+    <p class="sub">(e) to comply with Applicable Law and to establish, exercise, or defend legal claims.</p>
+    <p class="clause">4.2 We do not sell, rent, trade, or licence personal information, and we do not use personal information for behavioural advertising or for automated decision-making that produces legal or similarly significant effects.</p>
+    <p class="clause">4.3 We will not use personal information for any new purpose without first identifying that purpose and obtaining consent, except where permitted or required by Applicable Law.</p>
+
+    <h2 id="p5">5. Consent</h2>
+    <p class="clause">5.1 By providing personal information to us, you consent to its collection, use, and disclosure in accordance with this Policy.</p>
+    <p class="clause">5.2 Consent for the location feature is express and is given through your browser permission prompt. Consent for the processing of search inputs is implied by your submission of them.</p>
+    <p class="clause">5.3 You may withdraw consent at any time, subject to legal and contractual restrictions and reasonable notice, by contacting our Privacy Officer. Withdrawal of consent may limit our ability to respond to your inquiry or to provide distance-based results.</p>
+    <p class="clause">5.4 We may collect, use, or disclose personal information without consent where permitted or required by Applicable Law.</p>
+
+    <h2 id="p6">6. Cookies, Local Storage, and Similar Technologies</h2>
+    <p class="clause">6.1 The Service does not set advertising cookies and does not employ cross-site tracking technologies.</p>
+    <p class="clause">6.2 Filter selections and saved Listings are held transiently in the memory of your browser for the duration of your visit and are discarded when the page is closed or reloaded.</p>
+    <p class="clause">6.3 Third-Party Services, including mapping and font-delivery services, may set cookies or use local storage in accordance with their own policies. You may control cookies through your browser settings, though doing so may impair the functionality of the Service.</p>
+    <p class="clause">6.4 We honour browser-level privacy signals to the extent required by Applicable Law.</p>
+
+    <h2 id="p7">7. Third-Party Services and Service Providers</h2>
+    <p class="clause">7.1 The Service relies upon Third-Party Services for hosting, content delivery, mapping, geocoding, place search, directions, and typography. When such a service is invoked, your internet protocol address and the relevant request data are transmitted to the operator of that service.</p>
+    <p class="clause">7.2 Each such operator processes information under its own privacy policy and terms, which we do not control and for which we are not responsible. We encourage you to review those policies.</p>
+    <p class="clause">7.3 Where we engage a service provider to process personal information on our behalf, we use contractual or other means to require a comparable level of protection while the information is being processed by that provider.</p>
+
+    <h2 id="p8">8. Disclosure of Personal Information</h2>
+    <p class="clause">8.1 We disclose personal information only in the following circumstances:</p>
+    <p class="sub">(a) to service providers engaged to perform functions on our behalf, and only to the extent necessary for those functions;</p>
+    <p class="sub">(b) where you have consented to the disclosure;</p>
+    <p class="sub">(c) where required or permitted by Applicable Law, including in response to a lawful demand, subpoena, warrant, or order of a court or regulatory authority of competent jurisdiction;</p>
+    <p class="sub">(d) where necessary to establish, exercise, or defend legal claims, or to investigate a suspected breach of our Terms of Service; and</p>
+    <p class="sub">(e) in connection with a merger, reorganization, or transfer of all or part of our operations, subject to the recipient being bound by terms consistent with this Policy.</p>
+    <p class="clause">8.2 We do not disclose personal information to Providers. If you contact a Provider directly, that communication is governed by the Provider's own privacy practices.</p>
+
+    <h2 id="p9">9. Storage, Processing, and Cross-Border Transfer</h2>
+    <p class="clause">9.1 The Service is hosted, and Third-Party Services are operated, on infrastructure that may be located outside Canada, including in the United States.</p>
+    <p class="clause">9.2 Information stored or processed in a foreign jurisdiction is subject to the laws of that jurisdiction and may be accessible to the courts, law enforcement, and national security authorities of that jurisdiction.</p>
+    <p class="clause">9.3 You may obtain information about our policies and practices respecting service providers located outside Canada by contacting our Privacy Officer.</p>
+
+    <h2 id="p10">10. Retention</h2>
+    <p class="clause">10.1 Search inputs and location data are processed transiently for the purpose of returning results and are not retained by us in an identifiable form.</p>
+    <p class="clause">10.2 Correspondence you send to us is retained only for so long as is necessary to respond to and document the matter, and for such further period as may be required to satisfy legal or record-keeping obligations, after which it is deleted or de-identified.</p>
+    <p class="clause">10.3 Technical logs maintained by our hosting provider and by Third-Party Services are retained in accordance with the retention practices of those providers.</p>
+
+    <h2 id="p11">11. Safeguards</h2>
+    <p class="clause">11.1 We maintain physical, organizational, and technological safeguards appropriate to the sensitivity of the information, including transport-layer encryption of the Service and restriction of access to correspondence to those persons who require it.</p>
+    <p class="clause">11.2 No method of transmission or storage is perfectly secure. While we take reasonable measures to protect personal information, we cannot guarantee its absolute security, and any transmission is made at your own risk.</p>
+    <p class="clause">11.3 In the event of a breach of security safeguards creating a real risk of significant harm, we will notify affected individuals and the appropriate regulator as required by Applicable Law.</p>
+
+    <h2 id="p12">12. Your Rights of Access, Correction, and Withdrawal</h2>
+    <p class="clause">12.1 Subject to limited exceptions prescribed by Applicable Law, you have the right to request access to the personal information we hold about you, to be informed of how it has been used and to whom it has been disclosed, and to request correction of any inaccuracy.</p>
+    <p class="clause">12.2 Requests should be made in writing to our Privacy Officer and should contain sufficient particulars to permit us to locate the information. We may require verification of identity before responding.</p>
+    <p class="clause">12.3 We will respond within thirty (30) days of receipt, or within such extended period as is permitted by Applicable Law, and will advise you in writing of any extension and the reasons for it.</p>
+    <p class="clause">12.4 Where a request is refused in whole or in part, we will provide reasons and inform you of any recourse available to you.</p>
+    <p class="clause">12.5 Access is generally provided without charge. Where a nominal cost-recovery fee would apply, we will inform you of the estimated amount in advance and provide an opportunity to withdraw or modify the request.</p>
+
+    <h2 id="p13">13. Young Persons</h2>
+    <p class="clause">13.1 The Service is intended for use by adults, and by young persons with the involvement of a parent or legal guardian. Certain Listings describe programs for children and youth and are directed to the parents and guardians of those children.</p>
+    <p class="clause">13.2 We do not knowingly collect personal information from a child. If you believe a child has provided personal information to us, please contact our Privacy Officer and we will delete it.</p>
+
+    <h2 id="p14">14. Personal Health Information</h2>
+    <p class="clause">14.1 The Service is not a health record, a clinical system, or a means of communicating with a health care practitioner. It is not designed or secured for the receipt of personal health information.</p>
+    <p class="clause">14.2 If you send us personal health information notwithstanding the warnings in this Policy, we will handle it in accordance with Applicable Law and will delete it once the matter to which it relates has been addressed.</p>
+    <p class="clause">14.3 Nothing in this Policy creates a physician-patient or other professional relationship, and nothing in it alters the obligations of Curnew Health as a health information custodian in the course of providing health care.</p>
+
+    <h2 id="p15">15. Complaints and Oversight</h2>
+    <p class="clause">15.1 If you have a concern regarding our handling of personal information, please contact our Privacy Officer at the address set out in Section 17. We will acknowledge your concern, investigate it, and inform you of the outcome and of any remedial action taken.</p>
+    <p class="clause">15.2 If your concern is not resolved to your satisfaction, you may contact the Office of the Privacy Commissioner of Canada, or, in respect of personal health information, the Information and Privacy Commissioner of Ontario.</p>
+
+    <h2 id="p16">16. Changes to This Policy</h2>
+    <p class="clause">16.1 We may amend this Policy from time to time. The revised Policy takes effect upon posting to the Service, and the "Last revised" date and version number set out above will be updated accordingly.</p>
+    <p class="clause">16.2 Where an amendment materially and adversely affects the handling of personal information previously collected, we will endeavour to provide reasonable prominent notice on the Service.</p>
+    <p class="clause">16.3 Your continued use of the Service following the posting of an amendment constitutes acceptance of the amended Policy.</p>
+
+    <h2 id="p17">17. Contact and Privacy Officer</h2>
+    <p class="clause">17.1 Curnew Health has designated a Privacy Officer who is accountable for compliance with this Policy.</p>
+    <p class="clause">17.2 Inquiries, access requests, correction requests, withdrawals of consent, and complaints may be directed to the Privacy Officer at drcurnewvolunteering@gmail.com, or in writing to the address set out at the head of this Policy.</p>
+
+    <div class="backwrap"><button class="btn sec" type="button" id="privacyBack">Back to search</button></div>
+  </div>
+</div>
+
+<!-- detail slide-over -->
+<div class="scrim" id="scrim"></div>
+<aside class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="dhead" style="position:relative">
+    <button class="dclose" type="button" id="dClose" aria-label="Close program details">&times;</button>
+    <h2 id="dTitle"></h2>
+    <p id="dOrg"></p>
+  </div>
+  <div class="dbody" id="dBody"></div>
+  <div class="dfoot" id="dFoot"></div>
+</aside>
+
+<footer class="sitefoot">
+  <div class="sitefoot-inner">
+    <div class="credit">An Initiative by <a href="https://drcurnewhealth.com" target="_blank" rel="noopener">Curnew Health</a></div>
+    <nav>
+      <button type="button" disabled>About</button>
+      <button type="button" disabled>Suggest a program</button>
+      <button type="button" class="live js-terms">Terms of Use</button>
+      <button type="button" class="live js-privacy">Privacy Policy</button>
+    </nav>
+  </div>
+  <div class="footlegal">
+    <p>Exercise Hub is a free public directory provided for general information only. It is not medical advice
+       and listings are not endorsements. Use of this site is at your own risk and subject to our
+       <button type="button" class="linkinline js-terms">Terms of Use</button> &amp;
+       <button type="button" class="linkinline js-privacy">Privacy Policy</button></p>
+    <p>If your program is featured here and you would like it removed or any details corrected, please contact us at
+       <a href="mailto:drcurnewvolunteering@gmail.com">drcurnewvolunteering@gmail.com</a>.</p>
+    <p>&copy; <span class="js-yr">2026</span> Curnew Health. All rights reserved. Developed by Hirday Josan.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+/* ============================================================
+   DATA — in production this is fetched from ./data.json,
+   generated from your Google Sheet.
+   ============================================================ */
+const PROGRAMS = [
+  {
+    id:"pace-macseniors", name:"MacSeniors Exercise and Wellness",
+    org:"PACE, McMaster University", mode:"in-person",
+    address:"Ivor Wynne Centre, 1280 Main St W, Hamilton, ON", lat:43.2644, lng:-79.9192,
+    blurb:"Supervised aerobic, strength, and balance training for adults 55+, delivered with student trainers and research staff.",
+    pops:["older"], cost:"paid", referral:true, accessible:true,
+    schedule:"Weekday mornings and afternoons",
+    eligibility:"Adults 55 years and older, medically stable, able to participate in a group setting.",
+    apply:"Physician referral form, then an intake assessment at PACE before your first session.",
+    phone:"905-525-9140", web:"pace.mcmaster.ca",
+    tags:[["older","Adults 55+"],["older","Balance and falls"]]
+  },
+  {
+    id:"pace-maccardiac", name:"McMaster Cardiac Rehabilitation",
+    org:"PACE, McMaster University", mode:"in-person",
+    address:"Ivor Wynne Centre, 1280 Main St W, Hamilton, ON", lat:43.2644, lng:-79.9192,
+    blurb:"Supervised exercise for people living with heart disease, prescribed and monitored on site.",
+    pops:["cardiac"], cost:"paid", referral:true, accessible:true,
+    schedule:"Three sessions per week",
+    eligibility:"Adults with diagnosed cardiac disease who have completed or are transitioning from hospital-based rehab.",
+    apply:"Referral from your cardiologist or family physician, plus a recent stress test.",
+    phone:"905-525-9140", web:"pace.mcmaster.ca",
+    tags:[["cardiac","Heart disease"],["cardiac","Supervised"]]
+  },
+  {
+    id:"pace-macwheelers", name:"MacWheelers",
+    org:"PACE, McMaster University", mode:"in-person",
+    address:"Ivor Wynne Centre, 1280 Main St W, Hamilton, ON", lat:43.2644, lng:-79.9192,
+    blurb:"Adapted exercise and wellness for adults with spinal cord injuries, using accessible aerobic and strength equipment.",
+    pops:["neuro"], cost:"paid", referral:true, accessible:true,
+    schedule:"Twice weekly",
+    eligibility:"Adults living with a spinal cord injury, any level, with or without assistive devices.",
+    apply:"Physician referral, then a functional assessment with PACE staff.",
+    phone:"905-525-9140", web:"pace.mcmaster.ca",
+    tags:[["neuro","Spinal cord injury"],["neuro","Adapted equipment"]]
+  },
+  {
+    id:"pace-msfitt", name:"MacMS-FITT",
+    org:"PACE, McMaster University", mode:"in-person",
+    address:"Ivor Wynne Centre, 1280 Main St W, Hamilton, ON", lat:43.2644, lng:-79.9192,
+    blurb:"Community exercise for people with multiple sclerosis, built around evidence-based physical activity guidelines.",
+    pops:["neuro"], cost:"paid", referral:true, accessible:true,
+    schedule:"Twice weekly",
+    eligibility:"Adults with a confirmed MS diagnosis, ambulatory or using a mobility aid.",
+    apply:"Referral from your neurologist or family physician.",
+    phone:"905-525-9140", web:"pace.mcmaster.ca",
+    tags:[["neuro","Multiple sclerosis"]]
+  },
+  {
+    id:"pace-macwarriors", name:"MacWarriors",
+    org:"PACE, McMaster University", mode:"in-person",
+    address:"Ivor Wynne Centre, 1280 Main St W, Hamilton, ON", lat:43.2644, lng:-79.9192,
+    blurb:"Physiotherapy-supported supervised exercise for people during and after cancer treatment.",
+    pops:["cancer"], cost:"paid", referral:true, accessible:true,
+    schedule:"Twice weekly",
+    eligibility:"Adults with a cancer diagnosis at any stage, during or following active treatment.",
+    apply:"Referral from your oncologist or family physician, plus exercise clearance.",
+    phone:"905-525-9140", web:"pace.mcmaster.ca",
+    tags:[["cancer","Cancer survivorship"],["cancer","Physiotherapy"]]
+  },
+  {
+    id:"pace-macplay", name:"MacPLAY",
+    org:"PACE with Hamilton Accessible Sports Council", mode:"in-person",
+    address:"Ivor Wynne Centre, 1280 Main St W, Hamilton, ON", lat:43.2644, lng:-79.9192,
+    blurb:"Inclusive movement sessions for children experiencing disabilities, focused on physical literacy and confidence.",
+    pops:["youth"], cost:"free", referral:false, accessible:true,
+    schedule:"Seasonal sessions",
+    eligibility:"Children experiencing disabilities. Caregivers attend alongside participants.",
+    apply:"Register online. Waivers are completed in person on the day of the program.",
+    phone:"905-525-9140", web:"pace.mcmaster.ca",
+    tags:[["youth","Children"],["youth","Disability"]]
+  },
+  {
+    id:"ymca-canwell", name:"LiveWell CanWell",
+    org:"YMCA Hamilton Burlington Brantford", mode:"in-person",
+    address:"Downtown Hamilton Family YMCA, 79 James St S, Hamilton, ON", lat:43.2560, lng:-79.8700,
+    blurb:"A 12-week program for adults with a cancer diagnosis at any stage: supervised exercise, group fitness, and education sessions.",
+    pops:["cancer"], cost:"membership", referral:false, accessible:true,
+    schedule:"12 weeks, twice weekly",
+    eligibility:"Adults 18+, living at home, independently mobile with or without a gait aid, medically well with exercise clearance.",
+    apply:"Contact the YMCA to book an intake. Open to members and non-members.",
+    phone:"905-529-7102", web:"ymcahbb.ca",
+    tags:[["cancer","Cancer"],["cancer","12-week block"]]
+  },
+  {
+    id:"ymca-fitforfunction", name:"LiveWell Fit for Function",
+    org:"YMCA with Hamilton Health Sciences", mode:"in-person",
+    address:"Downtown Hamilton Family YMCA, 79 James St S, Hamilton, ON", lat:43.2560, lng:-79.8700,
+    blurb:"A 12-week stroke recovery program targeting mobility, strength, balance, gait, and coordination, with Living with Stroke education.",
+    pops:["neuro"], cost:"membership", referral:true, accessible:true,
+    schedule:"12 weeks, three days weekly",
+    eligibility:"Adults living with stroke who can participate in a supervised group class.",
+    apply:"Referral and intake through the Hamilton Health Sciences rehab team.",
+    phone:"905-529-7102", web:"ymcahbb.ca",
+    tags:[["neuro","Stroke"],["neuro","Physiotherapy-led"]]
+  },
+  {
+    id:"ymca-backpain", name:"LiveWell Low Back Pain Program",
+    org:"YMCA with McMaster University", mode:"hybrid",
+    address:"Downtown Hamilton Family YMCA, 79 James St S, Hamilton, ON", lat:43.2560, lng:-79.8700,
+    blurb:"A 12-week program for managing persistent low back pain, offered in person or virtually, with a personalized intake and program design.",
+    pops:["joint"], cost:"membership", referral:false, accessible:true,
+    schedule:"12 weeks, flexible",
+    eligibility:"Adults with persistent low back pain who are medically cleared for exercise.",
+    apply:"Book an intake with YMCA fitness staff and choose in-person or virtual delivery.",
+    phone:"905-529-7102", web:"ymcahbb.ca",
+    tags:[["joint","Low back pain"],["joint","In person or virtual"]]
+  },
+  {
+    id:"city-sackville-fitness", name:"Fitness at the Park and Sackville drop-in",
+    org:"City of Hamilton Recreation", mode:"in-person",
+    address:"Sackville Hill Seniors Centre, 780 Upper Wentworth St, Hamilton, ON", lat:43.2313, lng:-79.8611,
+    blurb:"Free drop-in tai chi, hatha yoga, and gentle fitness led by City recreation staff. No pre-registration.",
+    pops:["older"], cost:"free", referral:false, accessible:true,
+    schedule:"Weekly, seasonal",
+    eligibility:"Open to all abilities and ages. Programming is oriented to adults 55+.",
+    apply:"Drop in. No pre-registration required. Moves indoors in poor weather.",
+    phone:"905-546-2424", web:"hamilton.ca",
+    tags:[["older","Adults 55+"],["older","Drop-in"]]
+  },
+  {
+    id:"city-scww", name:"Seniors' Centre Without Walls",
+    org:"City of Hamilton Recreation", mode:"online",
+    address:"Delivered by phone and Zoom", lat:null, lng:null,
+    blurb:"Free fitness classes, brain games, and workshops joined by phone from home. Built for older adults who cannot travel to a centre.",
+    pops:["older"], cost:"free", referral:false, accessible:true,
+    schedule:"Weekday programming",
+    eligibility:"Adults 55+. No computer required, a phone line is enough.",
+    apply:"Call to register and receive the dial-in details.",
+    phone:"905-546-2424", web:"hamilton.ca",
+    tags:[["older","Adults 55+"],["older","Phone or Zoom"]]
+  },
+  {
+    id:"city-virtual55", name:"Older Adult Virtual Fitness (55+)",
+    org:"City of Hamilton Recreation", mode:"online",
+    address:"Delivered on Zoom", lat:null, lng:null,
+    blurb:"Registered social, fitness, and skill-based classes for adults 55+, hosted on Zoom and open to all skill levels.",
+    pops:["older"], cost:"paid", referral:false, accessible:true,
+    schedule:"Seasonal terms",
+    eligibility:"Adults 55+ of all skill levels.",
+    apply:"Register online during the seasonal registration window.",
+    phone:"905-546-2424", web:"hamilton.ca",
+    tags:[["older","Adults 55+"],["older","Zoom"]]
+  }
+];
+
+const MODES = [["in-person","In person"],["online","Virtually or by phone"],["hybrid","In person or virtual"]];
+const POPS  = [["cardiac","Heart"],["cancer","Cancer"],["neuro","Neuro and mobility"],
+               ["older","Older adults"],["joint","Joint and pain"],["youth","Children and youth"]];
+const COSTS = [["free","Free"],["membership","With membership"],["paid","Paid"]];
+const SETS  = {modes:MODES, pops:POPS, costs:COSTS};
+const LABEL = Object.fromEntries([...MODES,...POPS,...COSTS]);
+
+const BLURB = {
+  cardiac:"Cardiac rehab and heart health", cancer:"During and after treatment",
+  neuro:"Stroke, MS, spinal cord injury", older:"55+ strength and balance",
+  joint:"Arthritis, back pain, recovery", youth:"Kids, teens, and disability",
+  "in-person":"Attend a site in Hamilton", online:"Join from home by Zoom or phone",
+  hybrid:"Choose either week to week",
+  free:"No cost to take part", membership:"Covered by a YMCA membership", paid:"A program fee applies"
+};
+const ICON = {
+  cardiac:'<path d="M12 20s-7-4.4-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.6 12 20 12 20z"/>',
+  cancer:'<path d="M12 3v18M5.6 7.5l12.8 9M18.4 7.5l-12.8 9"/>',
+  neuro:'<path d="M9 4.5A3 3 0 0 0 6 9c-1.5.6-2 3.2 0 4.4C5.6 16 7 18 9 18c1 1.6 4 1.4 4-1V6c0-2.2-2.6-2.6-4-1.5z"/><path d="M15 7c2 0 3 1.4 3 3s1.6 2.2 1 4c-.5 1.6-2 2-2 3.5"/>',
+  older:'<circle cx="12" cy="5.5" r="2.2"/><path d="M9 21l1.5-6.5M15 21l-1.4-6M8 11.5l4-2.5 4 2.5M16.5 21V13"/>',
+  joint:'<path d="M7 4v5.5a3 3 0 0 0 3 3h1M17 20v-5.5a3 3 0 0 0-3-3h-1"/><circle cx="11.5" cy="12.5" r="2.6"/>',
+  youth:'<circle cx="12" cy="5.5" r="2.2"/><path d="M12 8v6M8 10.5l8 0M9.5 21l2.5-7 2.5 7"/>',
+  "in-person":'<path d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  online:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/>',
+  hybrid:'<path d="M4 8h9a4 4 0 0 1 0 8H8"/><path d="M7 5L4 8l3 3M17 13l3 3-3 3"/>',
+  free:'<circle cx="12" cy="12" r="8.5"/><path d="M15 9.2A4 4 0 0 0 9.4 10c-.6 1.5.6 2.4 2.6 2.9s2.9 1.3 2.3 2.7A4 4 0 0 1 9 16"/>',
+  membership:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7.5 14.5h4"/>',
+  paid:'<path d="M12 4v16M8.6 7.5h5.3a2.6 2.6 0 0 1 0 5.2h-3.8a2.6 2.6 0 0 0 0 5.2h5.6"/>'
+};
+
+const FSA = {
+  L8S:[43.2609,-79.9192], L8P:[43.2545,-79.8845], L8N:[43.2523,-79.8677],
+  L8L:[43.2610,-79.8580], L8V:[43.2374,-79.8724], L9C:[43.2360,-79.9080],
+  L8K:[43.2380,-79.8080], L9A:[43.2260,-79.8560], L9H:[43.2660,-79.9560],
+  L9G:[43.2180,-79.9860], L8W:[43.2020,-79.8480], L8E:[43.2260,-79.7660]
+};
+const DEFAULT_CENTRE = [43.2609,-79.9192];
+
+/* Paste a Google Maps key here to turn the location box into a
+   Places autocomplete. Left empty, the built-in postal lookup is used. */
+const GOOGLE_MAPS_KEY = "AIzaSyDQ2zoesgw6W-dgeTGh6EDzCQhoaBnv1Oo";
+
+const state = {
+  q:"", modes:new Set(), pops:new Set(), costs:new Set(),
+  noRef:false, wheel:false, radius:30, sort:"dist",
+  centre:DEFAULT_CENTRE.slice(), centreLabel:"McMaster campus", postal:"",
+  saved:new Set(), savedOnly:false, at:null
+};
+
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const costLabel = c => ({free:"Free", membership:"Included with membership", paid:"Fee applies"}[c]);
+const km = (a,b,c,d)=>{
+  const R=6371, r=Math.PI/180, dLat=(c-a)*r, dLon=(d-b)*r;
+  const h=Math.sin(dLat/2)**2 + Math.cos(a*r)*Math.cos(c*r)*Math.sin(dLon/2)**2;
+  return R*2*Math.asin(Math.sqrt(h));
+};
+const byId = id => PROGRAMS.find(p=>p.id===id);
+function hasCriteria(){
+  return !!(state.q || state.pops.size || state.modes.size || state.costs.size ||
+            state.noRef || state.wheel || state.radius<30 || state.postal || state.at || state.savedOnly);
+}
+
+/* ================= URL state ================= */
+function toQuery(){
+  const p = new URLSearchParams();
+  if(state.q) p.set("q", state.q);
+  if(state.pops.size)  p.set("pop",  [...state.pops].join(","));
+  if(state.modes.size) p.set("mode", [...state.modes].join(","));
+  if(state.costs.size) p.set("cost", [...state.costs].join(","));
+  if(state.noRef) p.set("ref","0");
+  if(state.wheel) p.set("acc","1");
+  if(state.radius<30) p.set("rad", state.radius);
+  if(state.sort!=="dist") p.set("sort", state.sort);
+  if(state.at) { p.set("at", state.at.map(n=>n.toFixed(5)).join(",")); p.set("near", state.centreLabel); }
+  else if(state.postal) p.set("loc", state.postal);
+  const s = p.toString();
+  return s ? "?"+s : "";
+}
+function fromQuery(qs){
+  const p = new URLSearchParams(qs);
+  state.q = p.get("q") || "";
+  state.pops  = new Set((p.get("pop") ||"").split(",").filter(Boolean));
+  state.modes = new Set((p.get("mode")||"").split(",").filter(Boolean));
+  state.costs = new Set((p.get("cost")||"").split(",").filter(Boolean));
+  state.noRef = p.get("ref")==="0";
+  state.wheel = p.get("acc")==="1";
+  state.radius = p.has("rad") ? +p.get("rad") : 30;
+  state.sort = p.get("sort") || "dist";
+  const at = (p.get("at")||"").split(",").map(Number);
+  const loc = (p.get("loc")||"").toUpperCase();
+  if(at.length===2 && at.every(n=>!isNaN(n))){
+    state.at = at; state.postal=""; state.centre = at.slice();
+    state.centreLabel = p.get("near") || "your chosen location";
+  } else if(FSA[loc]){
+    state.at=null; state.postal=loc; state.centre=FSA[loc].slice(); state.centreLabel=loc;
+  } else {
+    state.at=null; state.postal=""; state.centre=DEFAULT_CENTRE.slice(); state.centreLabel="McMaster campus";
+  }
+}
+
+/* ================= build controls ================= */
+function tileHTML(bucket, v, label){
+  return `<button class="tile ${ICON[v]?"":"plain"}" type="button" aria-pressed="false" data-bucket="${bucket}" data-v="${v}">
+    <span class="dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[v]||""}</svg></span>
+    <b>${label}</b><span>${BLURB[v]||""}</span></button>`;
+}
+$("#tilesPops").innerHTML  = POPS.map(([v,l])=>tileHTML("pops",v,l)).join("");
+$("#tilesModes").innerHTML = MODES.map(([v,l])=>tileHTML("modes",v,l)).join("");
+$("#tilesCost").innerHTML  = COSTS.map(([v,l])=>tileHTML("costs",v,l)).join("");
+$$("[data-chips]").forEach(host=>{
+  const b = host.dataset.chips;
+  host.innerHTML = SETS[b].map(([v,l])=>
+    `<button class="chip" type="button" aria-pressed="false" data-bucket="${b}" data-v="${v}">${l}</button>`).join("");
+});
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-bucket]"); if(!b) return;
+  const {bucket, v} = b.dataset;
+  state[bucket].has(v) ? state[bucket].delete(v) : state[bucket].add(v);
+  syncUI(); update();
+});
+
+/* tabs */
+$$(".tabbtn").forEach(btn=>btn.addEventListener("click", ()=>{
+  $$(".tabbtn").forEach(b=>b.setAttribute("aria-selected", b===btn));
+  $$(".tabpanel").forEach(p=>p.classList.toggle("on", p.id === "tp-"+btn.id.split("-")[1]));
+}));
+
+function bindAll(sel, evt, fn){ $$(sel).forEach(el=>el.addEventListener(evt, fn)); }
+let typing;
+bindAll(".js-q","input", e=>{
+  clearTimeout(typing);
+  const val = e.target.value;
+  typing = setTimeout(()=>{ state.q = val.trim(); $$(".js-q").forEach(i=>{ if(i!==e.target) i.value=val; }); update(); }, 140);
+});
+bindAll(".js-ap","change", e=>{
+  state.modes.clear();
+  if(e.target.value) state.modes.add(e.target.value);
+  syncUI(); update();
+});
+bindAll(".js-noRef","change", e=>{ state.noRef=e.target.checked; syncUI(); update(); });
+bindAll(".js-wheel","change", e=>{ state.wheel=e.target.checked; syncUI(); update(); });
+bindAll(".js-rad","input", e=>{ state.radius=+e.target.value; syncUI(); update(); });
+bindAll(".js-postal","input", e=>{
+  const k = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,3);
+  if(FSA[k]){ state.at=null; state.postal=k; state.centre=FSA[k].slice(); state.centreLabel=k; drawYou(); update(); }
+});
+bindAll(".js-useloc","click", ()=>{
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    state.centre=[pos.coords.latitude,pos.coords.longitude];
+    state.centreLabel="your location"; state.postal=""; state.at=null;
+    drawYou(); update();
+  }, ()=>{});
+});
+$("#sort").addEventListener("change", e=>{ state.sort=e.target.value; update(); });
+
+function clearAll(){
+  state.q=""; state.modes.clear(); state.pops.clear(); state.costs.clear();
+  state.noRef=false; state.wheel=false; state.radius=30; state.sort="dist";
+  state.postal=""; state.at=null; state.centre=DEFAULT_CENTRE.slice(); state.centreLabel="McMaster campus";
+  state.savedOnly=false; setLocationText("");
+  syncUI(); drawYou(); update();
+}
+$("#reset").addEventListener("click", clearAll);
+$("#clearHome").addEventListener("click", clearAll);
+
+function syncUI(){
+  $$("[data-bucket]").forEach(b=> b.setAttribute("aria-pressed", state[b.dataset.bucket].has(b.dataset.v)));
+  $$(".js-q").forEach(i=> i.value = state.q);
+  $$(".js-postal").forEach(i=> i.value = state.postal);
+  if(state.at) setLocationText(state.centreLabel);
+  $$(".js-noRef").forEach(i=> i.checked = state.noRef);
+  $$(".js-wheel").forEach(i=> i.checked = state.wheel);
+  $$(".js-rad").forEach(i=> i.value = state.radius);
+  $$(".js-radval").forEach(s=> s.textContent = state.radius>=30 ? "Any" : state.radius+" km");
+  $$(".js-ap").forEach(s=> s.value = state.modes.size===1 ? [...state.modes][0] : "");
+  $("#sort").value = state.sort;
+  $("#savedCount").textContent = `View saved (${state.saved.size})`;
+}
+
+/* ================= guided search ================= */
+const GSTEPS = [
+  {key:"modes", q:"How would you like to take part?",
+   sub:"Think about which way of getting support would be most workable for you.", set:MODES},
+  {key:"pops",  q:"Who is the program for?",
+   sub:"Choose the closest match. You can select more than one.", set:POPS},
+  {key:"costs", q:"What kind of cost works for you?",
+   sub:"This is the last question. Submit your search when you are ready.", set:COSTS}
+];
+let gStep = 0;
+function renderGuided(){
+  const s = GSTEPS[gStep];
+  $("#gnav").innerHTML = GSTEPS.map((x,i)=>
+    `<button type="button" disabled aria-current="${i===gStep?"step":"false"}" ${i<gStep?'data-done="1"':""}>${i+1}. ${x.q.replace(/\?$/,"")}</button>`).join("");
+  $("#gq").textContent = s.q;
+  $("#gsub").textContent = s.sub;
+  $("#gbody").innerHTML = `<div class="tiles">${s.set.map(([v,l])=>tileHTML(s.key,v,l)).join("")}</div>`;
+  $("#gPrev").disabled = gStep===0;
+  $("#gNext").textContent = gStep===GSTEPS.length-1 ? "Review and submit" : "Next question";
+  syncUI();
+}
+$("#gPrev").addEventListener("click", ()=>{ if(gStep>0){ gStep--; renderGuided(); } });
+$("#gNext").addEventListener("click", ()=>{
+  if(gStep < GSTEPS.length-1){ gStep++; renderGuided(); }
+  else go("#/results"+toQuery());
+});
+$("#gStart").addEventListener("click", ()=> go("#/results"+toQuery()));
+function setGuided(on, scroll){
+  $("#guidedWrap").hidden = !on;
+  $("#exploreWrap").hidden = on;
+  if(on){ renderGuided(); }
+  if(scroll) $(on ? "#guidedWrap" : "#exploreWrap").scrollIntoView({behavior:"smooth", block:"center"});
+}
+$("#toGuided").addEventListener("click", ()=>setGuided(true, true));
+$("#exitGuided").addEventListener("click", ()=>setGuided(false, true));
+
+
+/* ================= Google Places autocomplete =================
+   With a key set, each .locslot is replaced by a PlaceAutocompleteElement,
+   which renders Google's own prediction list and the "powered by Google"
+   attribution. Without a key, the plain input and postal lookup stay. */
+const placeEls = [];
+let placesState = "off";
+
+function setLocationText(txt){
+  placeEls.forEach(el=>{ try{ el.value = txt; }catch(e){} });
+  if(!placeEls.length) $$(".js-postal").forEach(i=>{ if(!state.postal) i.value = txt; });
+}
+let noteTimer;
+function placesNote(msg, sticky){
+  placesState = msg ? "error" : "ok";
+  clearTimeout(noteTimer);
+  if(msg && !sticky) noteTimer = setTimeout(()=> placesNote(""), 7000);
+  $$(".locslot").forEach(slot=>{
+    let n = slot.parentElement && slot.parentElement.querySelector(".placeserr");
+    if(!msg){ if(n) n.remove(); return; }
+    if(!n){
+      n = document.createElement("div");
+      n.className = "placeserr";
+      slot.parentElement.appendChild(n);
+    }
+    n.textContent = msg;
+  });
+  if(msg) console.warn("[Exercise Hub] Places autocomplete unavailable:", msg);
+}
+function loadMapsScript(){
+  return new Promise((res, rej)=>{
+    if(window.google && window.google.maps && (google.maps.importLibrary || google.maps.places)) return res();
+
+    /* loading=async requires a callback parameter. Without one, script.onload
+       fires before the API has finished bootstrapping and importLibrary does
+       not yet exist, which is exactly the failure this replaces. */
+    const cb = "__ehMapsReady";
+    let settled = false;
+    window[cb] = ()=>{ settled = true; res(); };
+
+    const sc = document.createElement("script");
+    sc.src = "https://maps.googleapis.com/maps/api/js"
+           + "?key=" + encodeURIComponent(GOOGLE_MAPS_KEY)
+           + "&v=weekly&libraries=places&loading=async&callback=" + cb;
+    sc.async = true;
+    sc.onerror = ()=> rej(new Error("the Maps script could not be loaded (blocked by the page, offline, or an invalid key)"));
+    document.head.appendChild(sc);
+
+    setTimeout(()=>{ if(!settled) rej(new Error("the Maps script timed out after 10 seconds")); }, 10000);
+  });
+}
+
+async function initPlaces(){
+  if(!GOOGLE_MAPS_KEY) return;
+
+  /* Google reports key, billing, and API-enablement problems through this
+     global rather than through the promise, so capture it before loading. */
+  window.gm_authFailure = ()=> placesNote(
+    "Google rejected this API key. Check that Maps JavaScript API and Places API (New) are enabled, that billing is on, and that this domain is allowed in the key's referrer restrictions.", true);
+
+  try{
+    await loadMapsScript();
+    const places = google.maps.importLibrary
+      ? await google.maps.importLibrary("places")
+      : google.maps.places;
+    const PlaceAutocompleteElement = places && places.PlaceAutocompleteElement;
+    if(!PlaceAutocompleteElement) throw new Error("PlaceAutocompleteElement is unavailable on this key. Enable Places API (New) in Google Cloud and add it to the key's API restrictions.");
+
+    $$(".locslot").forEach(slot=>{
+      const el = new PlaceAutocompleteElement({
+        includedRegionCodes: ["ca"],
+        locationBias: { center: { lat: 43.2557, lng: -79.8711 }, radius: 40000 }
+      });
+      el.setAttribute("placeholder", "Postal code, city, or address");
+      el.setAttribute("no-input-icon", "");
+
+      el.addEventListener("gmp-select", async ({ placePrediction })=>{
+        try{
+          const place = placePrediction.toPlace();
+          await place.fetchFields({ fields: ["formattedAddress","location"] });
+          state.at = [place.location.lat(), place.location.lng()];
+          state.centre = state.at.slice();
+          state.centreLabel = place.formattedAddress || "your chosen location";
+          state.postal = "";
+          setLocationText(state.centreLabel);
+          placesNote("");
+          drawYou(); update();
+        } catch(err){ placesNote("Could not retrieve details for that place: " + err.message); }
+      });
+      el.addEventListener("gmp-error", ()=> placesNote(
+        "That lookup did not return results. Try again, or type a postal code instead."));
+      el.addEventListener("input", ()=> placesNote(""));
+
+      slot.innerHTML = "";
+      slot.appendChild(el);
+      placeEls.push(el);
+    });
+    placesNote("");
+  } catch(err){
+    placesNote("Location autocomplete is unavailable, so postal-code search is being used instead. Reason: " + err.message, true);
+  }
+}
+
+/* ================= routing ================= */
+function go(path){ location.hash = path; }
+let lastSearchHash = "#/";
+function openDoc(route){
+  const h = location.hash || "#/";
+  if(!h.startsWith("#/terms") && !h.startsWith("#/privacy")) lastSearchHash = h;
+  go(route);
+}
+bindAll(".js-terms","click",   ()=> openDoc("#/terms"));
+bindAll(".js-privacy","click", ()=> openDoc("#/privacy"));
+$("#termsBack").addEventListener("click",   ()=> go(lastSearchHash));
+$("#privacyBack").addEventListener("click", ()=> go(lastSearchHash));
+/* contents links scroll in place rather than changing the hash, which the router owns */
+bindAll(".legaldoc .toc","click", e=>{
+  const b = e.target.closest("[data-scroll]"); if(!b) return;
+  const t = document.getElementById(b.dataset.scroll);
+  if(t) t.scrollIntoView({behavior:"smooth", block:"start"});
+});
+$("#goResults").addEventListener("click", ()=> go("#/results"+toQuery()));
+$("#segGo").addEventListener("click",   ()=> go("#/results"+toQuery()));
+$("#backHome").addEventListener("click", ()=>{ gStep=0; setGuided(true); go("#/"+toQuery()); });
+$("#homeLink").addEventListener("click", ()=>{ gStep=0; setGuided(true); go("#/"+toQuery()); });
+$("#segGo2").addEventListener("click", ()=> update());
+
+function route(){
+  const raw = location.hash.replace(/^#/,"") || "/";
+  const [path, qs] = raw.split("?");
+  fromQuery(qs||"");
+  syncUI();
+  const onResults = path.startsWith("/results");
+  const onTerms   = path.startsWith("/terms");
+  const onPrivacy = path.startsWith("/privacy");
+  const onDoc     = onTerms || onPrivacy;
+  $("#screen-home").classList.toggle("on", !onResults && !onDoc);
+  $("#screen-results").classList.toggle("on", onResults);
+  $("#screen-terms").classList.toggle("on", onTerms);
+  $("#screen-privacy").classList.toggle("on", onPrivacy);
+  closeDetail();
+  window.scrollTo(0,0);
+  if(onResults) ensureMap();
+  update(true);
+}
+window.addEventListener("hashchange", route);
+function stampUrl(){
+  if($("#screen-terms").classList.contains("on") || $("#screen-privacy").classList.contains("on")) return;
+  const path = $("#screen-results").classList.contains("on") ? "#/results" : "#/";
+  history.replaceState(null, "", path + toQuery());
+}
+
+/* ================= map ================= */
+let map, layer, youMarker, markers = {};
+function ensureMap(){
+  if(map){ setTimeout(()=>map.invalidateSize(), 40); return; }
+  map = L.map("map", {scrollWheelZoom:false}).setView(state.centre, 12);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution:'&copy; OpenStreetMap contributors &copy; CARTO', maxZoom:19, subdomains:"abcd"
+  }).addTo(map);
+  layer = L.layerGroup().addTo(map);
+  drawYou();
+}
+function drawYou(){
+  if(!map) return;
+  if(youMarker) map.removeLayer(youMarker);
+  youMarker = L.marker(state.centre, {icon:L.divIcon({
+    className:"", html:'<div class="youmark"></div>', iconSize:[16,16], iconAnchor:[8,8]})})
+    .bindPopup(`<div class="pop"><b>Searching from here</b><span>${esc(state.centreLabel)}</span></div>`).addTo(map);
+}
+const gmaps = p => "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.address);
+
+/* ================= filtering ================= */
+function matches(p){
+  const d = p.lat==null ? null : km(state.centre[0],state.centre[1],p.lat,p.lng);
+  if(state.savedOnly && !state.saved.has(p.id)) return false;
+  if(state.q){
+    const hay = (p.name+" "+p.org+" "+p.blurb+" "+p.eligibility+" "+p.tags.map(t=>t[1]).join(" ")).toLowerCase();
+    if(!hay.includes(state.q.toLowerCase())) return false;
+  }
+  if(state.modes.size && !state.modes.has(p.mode)) return false;
+  if(state.pops.size  && !p.pops.some(x=>state.pops.has(x))) return false;
+  if(state.costs.size && !state.costs.has(p.cost)) return false;
+  if(state.noRef && p.referral) return false;
+  if(state.wheel && !p.accessible) return false;
+  if(state.radius<30 && d!=null && d>state.radius) return false;
+  return true;
+}
+function score(p){ return (p.referral?2:0) + (p.cost==="paid"?1:0); }
+function current(){
+  return PROGRAMS.filter(matches)
+    .map(p=>({...p, d: p.lat==null ? null : km(state.centre[0],state.centre[1],p.lat,p.lng)}))
+    .sort((a,b)=>{
+      if(state.sort==="name") return a.name.localeCompare(b.name);
+      if(state.sort==="rec"){
+        const s = score(a)-score(b);
+        if(s) return s;
+      }
+      if(a.d==null && b.d==null) return a.name.localeCompare(b.name);
+      if(a.d==null) return 1;
+      if(b.d==null) return -1;
+      return a.d-b.d;
+    });
+}
+
+/* ================= render ================= */
+function update(fit){
+  const list = current();
+  stampUrl();
+  const n = list.length;
+
+  const chosen = hasCriteria();
+  if(!chosen) $("#tally").innerHTML = "";
+  else $("#tally").innerHTML = n ? `<b>${n}</b> program${n===1?"":"s"} match so far`
+                                 : `<b>0</b> match. Try removing a filter.`;
+  $("#goResults").disabled = n===0;
+
+  /* the dock rises only once there is something to report, and only on the landing screen */
+  const dockUp = chosen && $("#screen-home").classList.contains("on");
+  $(".dock").classList.toggle("up", dockUp);
+  document.body.classList.toggle("dock-up", dockUp);
+  $("#savedCount").textContent = `View saved (${state.saved.size})`;
+
+  if(!$("#screen-results").classList.contains("on")) return;
+
+  /* active filter chips */
+  const active = [
+    ...[...state.pops ].map(v=>["pops", v]),
+    ...[...state.modes].map(v=>["modes",v]),
+    ...[...state.costs].map(v=>["costs",v])
+  ];
+  const extra = [];
+  if(state.savedOnly) extra.push(["savedOnly","Saved only"]);
+  if(state.noRef) extra.push(["noRef","No referral needed"]);
+  if(state.wheel) extra.push(["wheel","Wheelchair accessible"]);
+  if(state.radius<30) extra.push(["radius",`Within ${state.radius} km`]);
+  if(state.postal || state.at) extra.push(["postal",`Near ${state.centreLabel}`]);
+  $("#chiprow").innerHTML = (active.length+extra.length)
+    ? active.map(([b,v])=>`<span class="achip">${esc(LABEL[v])}<button type="button" data-off="${b}:${v}" aria-label="Remove ${esc(LABEL[v])}">&times;</button></span>`).join("")
+      + extra.map(([k,l])=>`<span class="achip">${l}<button type="button" data-off="${k}" aria-label="Remove ${l}">&times;</button></span>`).join("")
+    : `<span class="nofilters">Showing all programs. Use the filters to narrow down.</span>`;
+
+  $("#count").innerHTML = `${n} program${n===1?"":"s"} <span>near ${esc(state.centreLabel)}</span>`;
+
+  $("#cards").innerHTML = n ? list.map(p=>`
+    <article class="card" data-id="${p.id}">
+      <div class="card-top">
+        <div>
+          <button class="namebtn" type="button" data-open="${p.id}">${esc(p.name)}</button>
+          <div class="org">${esc(p.org)}</div>
+        </div>
+        <div class="cardactions">
+          <div class="dist ${p.d==null?"online":""}">${p.d==null ? "Online" : p.d.toFixed(1)+" km"}</div>
+          <button class="bm ${state.saved.has(p.id)?"on":""}" type="button" data-save="${p.id}"
+            aria-label="${state.saved.has(p.id)?"Remove from saved":"Save this program"}" aria-pressed="${state.saved.has(p.id)}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="${state.saved.has(p.id)?"currentColor":"none"}" stroke="currentColor" stroke-width="2"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="blurb">${esc(p.blurb)}</p>
+      <div class="tags">${p.tags.map(t=>`<span class="tag" data-c="${t[0]}">${esc(t[1])}</span>`).join("")}</div>
+      <div class="meta">
+        <span><b>Where</b> ${esc(p.address)}</span>
+        <span><b>When</b> ${esc(p.schedule)}</span>
+        <span><b>Cost</b> ${costLabel(p.cost)}</span>
+      </div>
+      <div class="flagrow">
+        <span class="flag ${p.referral?"ref":""}">${p.referral?"Physician referral required":"Self-refer"}</span>
+        ${p.cost==="free"?'<span class="flag free">No cost</span>':""}
+        ${p.accessible?'<span class="flag">Wheelchair accessible</span>':""}
+      </div>
+    </article>`).join("")
+  : `<div class="empty"><strong>No programs match these filters</strong>
+     Use the X on a filter above to broaden your search, or widen the distance.</div>`;
+
+  /* markers, clustered by shared coordinates */
+  const onsite = list.filter(p=>p.d!=null);
+  const online = list.filter(p=>p.d==null);
+  if(layer){
+    layer.clearLayers(); markers = {};
+    const groups = {};
+    onsite.forEach(p=>{
+      const k = p.lat.toFixed(4)+","+p.lng.toFixed(4);
+      (groups[k] = groups[k] || []).push(p);
+    });
+    Object.values(groups).forEach(g=>{
+      if(g.length===1){
+        const p = g[0];
+        const m = L.marker([p.lat,p.lng], {icon:L.divIcon({className:"",
+          html:`<div class="pin" data-c="${p.pops[0]}"></div>`, iconSize:[26,26], iconAnchor:[13,26]})})
+          .bindPopup(`<div class="pop"><b>${esc(p.name)}</b><span>${esc(p.org)}<br>${p.d.toFixed(1)} km away</span>
+            <div class="popacts"><button class="prime" type="button" data-open="${p.id}">View program details</button>
+            <a href="${gmaps(p)}" target="_blank" rel="noopener">Get directions from Google</a></div></div>`);
+        m.on("click", ()=>highlight(p.id));
+        m.addTo(layer); markers[p.id]=m;
+      } else {
+        const g0 = g[0];
+        const m = L.marker([g0.lat,g0.lng], {icon:L.divIcon({className:"",
+          html:`<div class="cluster">${g.length}</div>`, iconSize:[34,34], iconAnchor:[17,17]})})
+          .bindPopup(`<div class="pop"><b>${g.length} programs here</b><span>${esc(g0.address)}</span>
+            <ul class="poplist">${g.map(p=>`<li><button type="button" data-open="${p.id}">${esc(p.name)}</button></li>`).join("")}</ul>
+            <div class="popacts"><a href="${gmaps(g0)}" target="_blank" rel="noopener">Get directions from Google</a></div></div>`);
+        m.addTo(layer);
+        g.forEach(p=> markers[p.id]=m);
+      }
+    });
+  }
+
+  const pane = $("#onlinepane"), mapEl = $("#map");
+  const onlineOnly = n>0 && onsite.length===0;
+  if(onlineOnly){
+    mapEl.style.display="none"; pane.classList.add("show");
+    pane.innerHTML = `<h3>These programs have no address</h3>
+      <p class="sub">Every match is delivered online or by phone, so there is nothing to map.</p>` +
+      online.map(p=>`<div class="otile"><h4>${esc(p.name)}</h4><p>${esc(p.org)} &middot; ${esc(p.address)}</p></div>`).join("");
+  } else {
+    mapEl.style.display=""; pane.classList.remove("show");
+    if(map){
+      map.invalidateSize();
+      if(onsite.length && fit!==false){
+        map.fitBounds(L.latLngBounds(onsite.map(p=>[p.lat,p.lng])).extend(state.centre),
+                      {padding:[48,48], maxZoom:14});
+      }
+    }
+  }
+
+  const note = $("#mapnote");
+  if(online.length && !onlineOnly){
+    note.classList.remove("hide");
+    $("#mapnotetext").textContent =
+      `${online.length} online program${online.length===1?" is":"s are"} in the list but not on the map.`;
+  } else note.classList.add("hide");
+}
+
+/* chip removal */
+$("#chiprow").addEventListener("click", e=>{
+  const b = e.target.closest("[data-off]"); if(!b) return;
+  const key = b.dataset.off;
+  if(key==="noRef") state.noRef=false;
+  else if(key==="wheel") state.wheel=false;
+  else if(key==="radius") state.radius=30;
+  else if(key==="savedOnly") state.savedOnly=false;
+  else if(key==="postal"){ state.postal=""; state.at=null; state.centre=DEFAULT_CENTRE.slice();
+    state.centreLabel="McMaster campus"; drawYou(); setLocationText(""); }
+  else { const [bucket,v]=key.split(":"); state[bucket].delete(v); }
+  syncUI(); update();
+});
+
+/* saved */
+$("#viewSaved").addEventListener("click", ()=>{
+  state.savedOnly = !state.savedOnly;
+  update();
+});
+
+/* card interactions */
+$("#cards").addEventListener("click", e=>{
+  const save = e.target.closest("[data-save]");
+  if(save){
+    const id = save.dataset.save;
+    state.saved.has(id) ? state.saved.delete(id) : state.saved.add(id);
+    update(false);
+    return;
+  }
+  const open = e.target.closest("[data-open]");
+  if(open){ openDetail(open.dataset.open); return; }
+  const c = e.target.closest(".card");
+  if(c){
+    const m = markers[c.dataset.id];
+    if(m && map){ map.setView(m.getLatLng(), 14, {animate:true}); m.openPopup(); }
+    highlight(c.dataset.id);
+  }
+});
+$("#cards").addEventListener("mouseover", e=>{
+  const c = e.target.closest(".card"); if(!c) return;
+  $$(".pin").forEach(p=>p.classList.remove("on"));
+  const m = markers[c.dataset.id];
+  const pin = m && m.getElement() && m.getElement().querySelector(".pin");
+  if(pin) pin.classList.add("on");
+});
+function highlight(id){
+  $$(".card").forEach(c=>c.classList.toggle("active", c.dataset.id===id));
+  const el = document.querySelector(`.card[data-id="${id}"]`);
+  if(el) el.scrollIntoView({behavior:"smooth", block:"center"});
+}
+/* popups live outside #cards */
+document.addEventListener("click", e=>{
+  const o = e.target.closest(".leaflet-popup [data-open]");
+  if(o) openDetail(o.dataset.open);
+});
+
+/* ================= detail slide-over ================= */
+let lastFocus = null;
+function openDetail(id){
+  const p = byId(id); if(!p) return;
+  lastFocus = document.activeElement;
+  const d = p.lat==null ? null : km(state.centre[0],state.centre[1],p.lat,p.lng);
+  $("#dTitle").textContent = p.name;
+  $("#dOrg").textContent = p.org;
+  $("#dBody").innerHTML = `
+    <div class="drow"><h4>About</h4><p>${esc(p.blurb)}</p></div>
+    <div class="drow"><h4>Who is eligible</h4><p>${esc(p.eligibility)}</p></div>
+    <div class="drow"><h4>How to apply</h4><p>${esc(p.apply)}</p></div>
+    <div class="drow"><h4>Cost</h4><p>${costLabel(p.cost)}</p></div>
+    <div class="drow"><h4>Schedule</h4><p>${esc(p.schedule)}</p></div>
+    <div class="drow"><h4>Where</h4><p>${esc(p.address)}${d!=null?` &middot; ${d.toFixed(1)} km from ${esc(state.centreLabel)}`:""}</p></div>
+    <div class="drow"><h4>Contact</h4><p>${esc(p.phone)} &middot; ${esc(p.web)}</p></div>`;
+  $("#dFoot").innerHTML =
+    (p.lat!=null ? `<a class="prime" href="${gmaps(p)}" target="_blank" rel="noopener">Get directions from Google</a>` : "") +
+    `<button type="button" id="dSave">${state.saved.has(p.id)?"Remove from saved":"Save this program"}</button>`;
+  $("#dSave").addEventListener("click", ()=>{
+    state.saved.has(p.id) ? state.saved.delete(p.id) : state.saved.add(p.id);
+    $("#dSave").textContent = state.saved.has(p.id)?"Remove from saved":"Save this program";
+    update(false);
+  });
+  $("#detail").classList.add("on");
+  $("#scrim").classList.add("on");
+  $("#dClose").focus();
+}
+function closeDetail(){
+  $("#detail").classList.remove("on");
+  $("#scrim").classList.remove("on");
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+  lastFocus = null;
+}
+$("#dClose").addEventListener("click", closeDetail);
+$("#scrim").addEventListener("click", closeDetail);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeDetail(); });
+
+/* mobile list and map toggle */
+const vList=$("#vList"), vMap=$("#vMap");
+function setView(mapOn){
+  vList.setAttribute("aria-pressed", !mapOn); vMap.setAttribute("aria-pressed", mapOn);
+  $("#results").classList.toggle("mhide", mapOn);
+  $("#rail").classList.toggle("mhide", mapOn);
+  $("#mappane").classList.toggle("mhide", !mapOn);
+  if(mapOn) setTimeout(()=>map && map.invalidateSize(), 60);
+}
+vList.addEventListener("click", ()=>setView(false));
+vMap.addEventListener("click", ()=>setView(true));
+if(window.matchMedia("(max-width:720px)").matches) setView(false);
+
+$$(".js-yr").forEach(el=> el.textContent = new Date().getFullYear());
+renderGuided();
+route();
+initPlaces();
+</script>
+</body>
+</html>
