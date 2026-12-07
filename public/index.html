@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercise Hub | Find exercise programs in Hamilton</title>
+<meta name="description" content="A free directory of exercise programs, gyms, pools, community centres and walking routes in Hamilton, Ontario, with addresses, costs and contacts.">
+<meta name="theme-color" content="#3A2A26">
+<link rel="icon" type="image/png" href="/img/logo.png">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="mark" type="button" id="homeLink" aria-label="Exercise Hub home">
+    <img class="logo" alt="Exercise Hub" src="/img/logo.png" width="170" height="96">
+    <span class="tagline">Resource Directory</span>
+  </button>
+  <div class="spacer"></div>
+  <div class="topnav">
+    <a class="ghost-link" href="mailto:drcurnewvolunteering@gmail.com?subject=Suggest%20a%20listing%20for%20Exercise%20Hub">Suggest a program</a>
+  </div>
+</header>
+
+<!-- ================= SCREEN 1 ================= -->
+<div class="screen on" id="screen-home">
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Hamilton and area</p>
+      <h1>Find an exercise program that fits</h1>
+      <p class="lede">Search exercise programs, gyms, pools, community centres and walking routes across Hamilton, plus classes you can join from home.</p>
+
+      <div class="segbar">
+        <div class="seg caret">
+          <label for="ap">Access point</label>
+          <select id="ap" class="js-ap">
+            <option value="">Any way of taking part</option>
+            <option value="in-person">In person</option>
+            <option value="online">Virtually or by phone</option>
+            <option value="hybrid">In person or virtual</option>
+          </select>
+        </div>
+        <div class="seg">
+          <label for="kw">What are you looking for</label>
+          <input id="kw" class="js-q" type="search" placeholder="e.g. cardiac rehab, balance, low back pain">
+        </div>
+        <div class="seg">
+          <label for="loc">Location</label>
+          <div class="locslot" data-slot="home"><input id="loc" class="js-postal" type="text" placeholder="Postal code, city, or address"></div>
+        </div>
+        <button class="segbtn" type="button" id="segGo" aria-label="Search">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+
+      <div class="helper">
+        <span>Distances are measured from McMaster campus unless you set a location.</span>
+        <button type="button" class="js-useloc">Use my location instead</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="home-inner">
+    <div id="exploreWrap" hidden>
+      <p class="panelhint" style="margin-bottom:10px"><button class="linkbtn" type="button" id="toGuided">Back to guided search</button></p>
+      <div class="tabbar" role="tablist" aria-label="Explore programs">
+        <button class="tabbtn" role="tab" id="tab-kinds" aria-selected="true" aria-controls="tp-kinds">What kind of place</button>
+        <button class="tabbtn" role="tab" id="tab-pops" aria-selected="false" aria-controls="tp-pops">Who it's for</button>
+        <button class="tabbtn" role="tab" id="tab-modes" aria-selected="false" aria-controls="tp-modes">How to take part</button>
+        <button class="tabbtn" role="tab" id="tab-cost" aria-selected="false" aria-controls="tp-cost">Cost and access</button>
+      </div>
+
+      <div class="tabpanel on" id="tp-kinds" role="tabpanel" aria-labelledby="tab-kinds">
+        <p class="panelhint">A program has a leader and a schedule. A facility is somewhere you can go on your own.</p>
+        <div class="tiles" id="tilesKinds"></div>
+      </div>
+
+      <div class="tabpanel" id="tp-pops" role="tabpanel" aria-labelledby="tab-pops">
+        <p class="panelhint">Choose any that apply. Descriptions tell you what each category covers.</p>
+        <div class="tiles" id="tilesPops"></div>
+      </div>
+
+      <div class="tabpanel" id="tp-modes" role="tabpanel" aria-labelledby="tab-modes">
+        <p class="panelhint">Think about which way of taking part would be most workable for you.</p>
+        <div class="tiles" id="tilesModes"></div>
+        <div style="margin-top:22px">
+          <div class="flabel">Distance from your location</div>
+          <div class="rangewrap" style="max-width:320px">
+            <input type="range" class="js-rad" min="2" max="30" step="1" value="30" aria-label="Maximum distance in kilometres">
+            <span class="rangeval js-radval">Any</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabpanel" id="tp-cost" role="tabpanel" aria-labelledby="tab-cost">
+        <p class="panelhint">Filter by what a program costs and what you need before you can join.</p>
+        <div class="tiles" id="tilesCost"></div>
+        <div style="margin-top:22px">
+          <div class="flabel">Access</div>
+          <label class="switch"><input type="checkbox" class="js-noRef"><span class="track" aria-hidden="true"></span>No physician referral needed</label>
+          <label class="switch"><input type="checkbox" class="js-wheel"><span class="track" aria-hidden="true"></span>Wheelchair access confirmed</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="guided" id="guidedWrap">
+      <h2 class="gtitle">Try a guided search</h2>
+      <p class="gtitlesub">Four quick questions. The count at the bottom updates as you answer, and you can submit at any point.</p>
+      <div class="gnav" id="gnav"></div>
+      <h2 class="gq" id="gq"></h2>
+      <p class="gsub" id="gsub"></p>
+      <div id="gbody"></div>
+      <div class="gfoot">
+        <button class="btn sec" type="button" id="gPrev">Previous question</button>
+        <button class="btn" type="button" id="gNext">Next question</button>
+        <button class="linkbtn" type="button" id="gStart">Start search with current options</button>
+        <span style="flex:1"></span>
+        <button class="linkbtn" type="button" id="exitGuided">Browse all categories instead</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="dock-inner">
+      <div class="tally" id="tally"></div>
+      <button class="linkbtn" type="button" id="clearHome">Clear selections</button>
+      <button class="btn" type="button" id="goResults">Submit search</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCREEN 2 ================= -->
+<div class="screen" id="screen-results">
+  <div class="subbar">
+    <div class="subbar-inner">
+      <button class="backbtn" type="button" id="backHome">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        New search
+      </button>
+      <div class="segbar">
+        <div class="seg caret">
+          <label for="ap2">Access point</label>
+          <select id="ap2" class="js-ap">
+            <option value="">Any</option>
+            <option value="in-person">In person</option>
+            <option value="online">Virtually or by phone</option>
+            <option value="hybrid">In person or virtual</option>
+          </select>
+        </div>
+        <div class="seg">
+          <label for="kw2">Keyword</label>
+          <input id="kw2" class="js-q" type="search" placeholder="Search these results">
+        </div>
+        <div class="seg">
+          <label for="loc2">Location</label>
+          <div class="locslot" data-slot="results"><input id="loc2" class="js-postal" type="text" placeholder="Postal code or address"></div>
+        </div>
+        <button class="segbtn" type="button" aria-label="Search" id="segGo2">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chiprow" id="chiprow"></div>
+
+  <main class="shell">
+    <div class="viewtoggle" role="group" aria-label="Switch view">
+      <button type="button" id="vList" aria-pressed="true">List</button>
+      <button type="button" id="vMap" aria-pressed="false">Map</button>
+    </div>
+
+    <aside class="rail" id="rail">
+      <button class="savedbtn" type="button" id="viewSaved">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+        <span id="savedCount">View saved (0)</span>
+      </button>
+      <button class="railtoggle" type="button" id="railToggle" aria-expanded="false" aria-controls="railBody">Show filters</button>
+      <div class="railbody" id="railBody">
+      <div class="railhead">Filters <button class="reset" id="reset" type="button">Clear all</button></div>
+
+      <div class="fgroup">
+        <div class="flabel">Distance</div>
+        <div class="rangewrap">
+          <input type="range" class="js-rad" min="2" max="30" step="1" value="30" aria-label="Maximum distance in kilometres">
+          <span class="rangeval js-radval">Any</span>
+        </div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">What kind of place</div>
+        <div class="chips" data-chips="kinds"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Who it's for</div>
+        <div class="chips" data-chips="pops"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Access type</div>
+        <div class="chips" data-chips="modes"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Cost</div>
+        <div class="chips" data-chips="costs"></div>
+      </div>
+      <div class="fgroup">
+        <div class="flabel">Access needs</div>
+        <label class="switch"><input type="checkbox" class="js-noRef"><span class="track" aria-hidden="true"></span>No physician referral needed</label>
+        <label class="switch"><input type="checkbox" class="js-wheel"><span class="track" aria-hidden="true"></span>Wheelchair access confirmed</label>
+      </div>
+      </div>
+    </aside>
+
+    <section class="results" id="results">
+      <div class="resulthead">
+        <div class="count" id="count"></div>
+        <div class="sortwrap">Sort by
+          <select class="sortsel" id="sort" aria-label="Sort results">
+            <option value="dist">Nearest</option>
+            <option value="rec">Fewest barriers to join</option>
+            <option value="name">Name A to Z</option>
+          </select>
+          <button class="printbtn" type="button" id="printList">Print this list</button>
+        </div>
+      </div>
+      <p class="carenote">Being listed isn't medical advice or an endorsement. Talk with your care team before starting something new, and call ahead to confirm hours, fees and access.</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <aside class="mappane" id="mappane">
+      <div class="mapcard">
+        <div id="map"></div>
+        <div class="onlinepane" id="onlinepane"></div>
+        <div class="mapnote hide" id="mapnote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.1"/></svg>
+          <span id="mapnotetext"></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+
+
+<!-- ================= TERMS ================= -->
+<div class="screen" id="screen-terms">
+  <div class="legaldoc">
+    <h1 class="doctitle">Terms of Service</h1>
+    <p class="docsub">Exercise Hub</p>
+    <hr class="rule">
+
+    <p class="partyblock">
+      <b>Operator:</b> Curnew Health<br>
+      <b>Address for notices:</b> 232 Cannon Street East, Suite 2A, Hamilton, Ontario, Canada L8L 0A9<br>
+      <b>Electronic mail:</b> drcurnewvolunteering@gmail.com<br>
+      <b>Effective date:</b> August 6, 2026 &nbsp;&nbsp;<b>Last revised:</b> August 6, 2026 &nbsp;&nbsp;<b>Version:</b> 1.0
+    </p>
+
+    <p class="lead">These Terms of Service (the "<b>Terms</b>") constitute a legally binding agreement between you ("<b>you</b>," "<b>your</b>," or "<b>User</b>") and the operator identified above, together with its affiliates, principals, directors, officers, employees, agents, contractors, contributors, and volunteers (collectively, "<b>Curnew Health</b>," "<b>we</b>," "<b>us</b>," or "<b>our</b>"), governing your access to and use of the Exercise Hub website, together with all associated pages, features, functionality, data, and content made available through it (collectively, the "<b>Service</b>"). Please read these Terms carefully and retain a copy for your records.</p>
+
+    <p class="caps">Please read sections 13, 14, 15, 16, and 17 carefully. Those sections disclaim warranties, require you to assume the risks of physical activity, require you to release and indemnify us, limit our liability to you, and require that most disputes between you and Curnew Health be resolved by individual binding arbitration rather than by court proceeding or class action, in each case to the fullest extent permitted by applicable law. Section 17.8 sets out your right to opt out of the arbitration provision within thirty days.</p>
+
+    <div class="toc">
+      <h3>Contents</h3>
+      <ol>
+        <li><button type="button" data-scroll="s1">Acceptance of Terms</button></li>
+        <li><button type="button" data-scroll="s2">Definitions</button></li>
+        <li><button type="button" data-scroll="s3">Eligibility and Authorized Use</button></li>
+        <li><button type="button" data-scroll="s4">Description of the Service</button></li>
+        <li><button type="button" data-scroll="s5">No Medical Advice; No Professional Relationship</button></li>
+        <li><button type="button" data-scroll="s6">Listings, Accuracy, and Absence of Endorsement</button></li>
+        <li><button type="button" data-scroll="s7">Acceptable Use</button></li>
+        <li><button type="button" data-scroll="s8">Intellectual Property</button></li>
+        <li><button type="button" data-scroll="s9">Feedback and User Submissions</button></li>
+        <li><button type="button" data-scroll="s10">Third-Party Services and Links</button></li>
+        <li><button type="button" data-scroll="s11">Privacy and Electronic Communications</button></li>
+        <li><button type="button" data-scroll="s12">Accessibility</button></li>
+        <li><button type="button" data-scroll="s13">Disclaimer of Warranties</button></li>
+        <li><button type="button" data-scroll="s14">Assumption of Risk</button></li>
+        <li><button type="button" data-scroll="s15">Release and Waiver of Claims</button></li>
+        <li><button type="button" data-scroll="s16">Limitation of Liability and Indemnification</button></li>
+        <li><button type="button" data-scroll="s17">Dispute Resolution; Binding Arbitration; Class Action Waiver</button></li>
+        <li><button type="button" data-scroll="s18">Removal Requests and Corrections</button></li>
+        <li><button type="button" data-scroll="s19">Intellectual Property Complaints</button></li>
+        <li><button type="button" data-scroll="s20">Modification of These Terms</button></li>
+        <li><button type="button" data-scroll="s21">Suspension and Termination</button></li>
+        <li><button type="button" data-scroll="s22">Governing Law and Jurisdiction</button></li>
+        <li><button type="button" data-scroll="s23">Notices</button></li>
+        <li><button type="button" data-scroll="s24">Severability and Waiver</button></li>
+        <li><button type="button" data-scroll="s25">General Provisions</button></li>
+        <li><button type="button" data-scroll="s26">Contact Information</button></li>
+      </ol>
+    </div>
+
+    <h2 id="s1">1. Acceptance of Terms</h2>
+    <p class="clause">1.1 By accessing, browsing, or otherwise using the Service in any manner, you acknowledge that you have read, understood, and agree to be bound by these Terms and by all additional terms, policies, guidelines, and notices incorporated herein by reference.</p>
+    <p class="clause">1.2 If you do not agree to these Terms in their entirety, you must not access or use the Service and must discontinue all use immediately.</p>
+    <p class="clause">1.3 If you access or use the Service on behalf of an organization, clinic, employer, or other person, you represent and warrant that you have full legal capacity and authority to bind that party to these Terms, and references herein to "you" shall be deemed to include that party.</p>
+    <p class="clause">1.4 You agree that your electronic affirmation of these Terms through your use of the Service has the same legal force and effect as a handwritten signature and satisfies any requirement that an agreement be in writing.</p>
+    <p class="clause">1.5 Your continued use of the Service following the posting of any amendment to these Terms constitutes your acceptance of that amendment, as further provided in Section 20.</p>
+
+    <h2 id="s2">2. Definitions</h2>
+    <p class="clause">2.1 "<b>Applicable Law</b>" means all statutes, regulations, by-laws, orders, judgments, and rules of common law or equity in force from time to time in the Province of Ontario and the federal laws of Canada applicable therein.</p>
+    <p class="clause">2.2 "<b>Content</b>" means all text, data, Listings, descriptions, categories, taxonomies, coordinates, images, graphics, layouts, compilations, software, and other materials made available through the Service, whether supplied by Curnew Health or by any third party.</p>
+    <p class="clause">2.3 "<b>Listing</b>" means any entry in the Service describing a program, class, service, facility, organization, or activity, including any associated description, schedule, fee information, eligibility criterion, referral requirement, accessibility notation, contact particular, or geographic coordinate.</p>
+    <p class="clause">2.4 "<b>Provider</b>" means any third party that operates, delivers, hosts, sponsors, funds, or is otherwise associated with a program or service that is the subject of a Listing.</p>
+    <p class="clause">2.5 "<b>Third-Party Services</b>" means any application programming interface, mapping service, geolocation service, hosting service, content delivery network, analytics service, or other product or service operated by a party other than Curnew Health that is embedded in, linked from, or otherwise accessed through the Service.</p>
+    <p class="clause">2.6 "<b>Feedback</b>" has the meaning ascribed to it in Section 9.1.</p>
+
+    <h2 id="s3">3. Eligibility and Authorized Use</h2>
+    <p class="clause">3.1 The Service is intended for use by individuals who have attained the age of majority in their jurisdiction of residence. A person who has not attained the age of majority may use the Service only with the involvement, consent, and supervision of a parent or legal guardian who agrees to be bound by these Terms on that person's behalf.</p>
+    <p class="clause">3.2 The Service is directed to residents of and visitors to the City of Hamilton and the surrounding region in the Province of Ontario, Canada. We make no representation that the Service or any Content is appropriate, lawful, or available for use in any other jurisdiction, and access from any territory where such access or the Content would be unlawful is prohibited.</p>
+    <p class="clause">3.3 You are solely responsible for obtaining and maintaining, at your own expense, all equipment, software, and connectivity necessary to access the Service, and for all costs associated therewith.</p>
+    <p class="clause">3.4 The Service does not require the creation of an account. Where any credential is issued to you in the future, you shall be responsible for maintaining its confidentiality and for all activity occurring thereunder.</p>
+
+    <h2 id="s4">4. Description of the Service</h2>
+    <p class="clause">4.1 The Service is a free, publicly accessible informational directory that aggregates and displays information concerning exercise, physical activity, rehabilitation, and related community programs.</p>
+    <p class="clause">4.2 The Service is provided as a convenience and as a general informational resource only. It is not a booking service, registration service, referral service, triage service, clinical decision support tool, medical device, or health care service of any kind, and it is not intended to be relied upon in the diagnosis, cure, mitigation, treatment, or prevention of any disease or condition.</p>
+    <p class="clause">4.3 Curnew Health does not act as agent, broker, intermediary, or representative of any Provider or User, and no agency, partnership, joint venture, employment, or fiduciary relationship arises between Curnew Health and any Provider or User by reason of the Service or these Terms.</p>
+    <p class="clause">4.4 We reserve the right at any time and from time to time to modify, suspend, discontinue, limit, or restrict, temporarily or permanently, the Service or any part, feature, or Listing thereof, with or without notice. You agree that we shall have no liability to you or to any third party for any such modification, suspension, discontinuance, limitation, or restriction.</p>
+
+    <h2 id="s5">5. No Medical Advice; No Professional Relationship</h2>
+    <p class="clause">5.1 The Content is provided for general informational purposes only and does not constitute medical, clinical, diagnostic, therapeutic, rehabilitative, nutritional, psychological, or other professional advice.</p>
+    <p class="clause caps">5.2 Your access to or use of the service does not create a physician-patient, practitioner-patient, therapist-patient, or any other professional or fiduciary relationship between you and Curnew Health or any of its principals, employees, contributors, or volunteers.</p>
+    <p class="clause">5.3 You should always seek the advice of your physician or another duly qualified health professional with any question you may have regarding a medical condition, symptom, medication, or course of treatment, and before commencing, modifying, resuming, or discontinuing any exercise or physical activity program. You should never disregard, avoid, or delay obtaining professional medical advice by reason of anything you have read or accessed on the Service.</p>
+    <p class="clause caps">5.4 If you believe you may be experiencing a medical emergency, call 911 or proceed immediately to the nearest emergency department. Do not rely on the service in any emergency or urgent circumstance.</p>
+    <p class="clause">5.5 Nothing contained in the Service constitutes a representation that any program is safe, suitable, effective, or appropriate for you or for any particular individual, condition, or circumstance.</p>
+
+    <h2 id="s6">6. Listings, Accuracy, and Absence of Endorsement</h2>
+    <p class="clause">6.1 Listings are compiled from publicly available sources, from information supplied by Providers, and from information supplied by members of the public. Curnew Health does not independently audit, verify, validate, inspect, accredit, or certify any Listing, Provider, facility, program, instructor, credential, insurance coverage, or safety practice.</p>
+    <p class="clause">6.2 Information contained in Listings, including schedules, hours, fees, eligibility criteria, referral requirements, accessibility features, staffing, contact particulars, and geographic coordinates, is subject to change without notice and may at any time be incomplete, inaccurate, outdated, superseded, or erroneous. Geographic coordinates and distance calculations are approximate and are provided for orientation only.</p>
+    <p class="clause caps">6.3 You are solely responsible for independently verifying all information directly with the applicable provider before attending, registering for, paying for, or otherwise relying upon any program.</p>
+    <p class="clause">6.4 The inclusion of any Listing does not constitute an endorsement, recommendation, referral, approval, accreditation, certification, sponsorship, or warranty of any kind by Curnew Health in respect of the Provider or the program described, nor any representation as to its quality, safety, legality, suitability, or availability. The omission of any program from the Service does not constitute a negative assessment of that program.</p>
+    <p class="clause">6.5 Any transaction, communication, registration, attendance, payment, or other dealing between you and a Provider is solely between you and that Provider. Curnew Health is not a party to any such dealing and shall have no responsibility or liability arising therefrom, including in respect of fees, refunds, cancellations, waiting lists, injuries, discrimination, or the conduct of any person.</p>
+
+    <h2 id="s7">7. Acceptable Use</h2>
+    <p class="clause">7.1 You agree to use the Service only for lawful purposes and in accordance with these Terms.</p>
+    <p class="clause">7.2 You shall not, and shall not permit, assist, or facilitate any third party to:</p>
+    <p class="sub">(a) scrape, harvest, crawl, index, mirror, frame, or systematically extract Content by automated or manual means, except by a conventional search engine operating in accordance with our published directives;</p>
+    <p class="sub">(b) reproduce, duplicate, copy, sell, resell, license, sublicense, distribute, or otherwise commercially exploit the Service or any Content;</p>
+    <p class="sub">(c) interfere with, disrupt, overload, or impair the integrity, security, or performance of the Service or any related network, server, or infrastructure;</p>
+    <p class="sub">(d) attempt to gain unauthorized access to any portion of the Service or to any system or network connected thereto;</p>
+    <p class="sub">(e) introduce any virus, worm, trojan horse, malicious code, or other harmful component;</p>
+    <p class="sub">(f) circumvent, disable, or otherwise interfere with any security-related feature or any feature enforcing limitations on use;</p>
+    <p class="sub">(g) use the Service to transmit unsolicited commercial electronic messages, or to harass, defame, impersonate, or stalk any person, or to violate the privacy or other rights of any person; or</p>
+    <p class="sub">(h) use the Service in any manner that violates Applicable Law or infringes the rights of any third party.</p>
+    <p class="clause">7.3 We reserve the right, but assume no obligation, to investigate any suspected contravention of this Section 7 and to take such action as we deem appropriate, including restricting or terminating access, preserving records, and reporting the matter to law enforcement or other competent authorities.</p>
+
+    <h2 id="s8">8. Intellectual Property</h2>
+    <p class="clause">8.1 As between you and Curnew Health, the Service and all Content, including the selection, arrangement, coordination, and compilation thereof, together with all trade-marks, logos, trade names, design elements, and other proprietary indicia displayed thereon, are owned by or licensed to Curnew Health and are protected by copyright, trade-mark, and other intellectual property laws.</p>
+    <p class="clause">8.2 Subject to your continued compliance with these Terms, Curnew Health grants you a limited, revocable, non-exclusive, non-transferable, non-sublicensable licence to access and use the Service for your own personal, non-commercial informational purposes. Health professionals and community organizations may additionally use the Service in the ordinary course of assisting patients or clients, provided that such use is not for resale, redistribution, or the creation of a competing directory or database.</p>
+    <p class="clause">8.3 All rights not expressly granted herein are reserved. No licence is granted by implication, estoppel, or otherwise.</p>
+    <p class="clause">8.4 Trade-marks, trade names, and logos of Providers and of Third-Party Services displayed on the Service remain the property of their respective owners and are displayed for identification purposes only.</p>
+
+    <h2 id="s9">9. Feedback and User Submissions</h2>
+    <p class="clause">9.1 You may from time to time submit suggestions, corrections, proposed Listings, comments, or other information to us (collectively, "<b>Feedback</b>"). You are not required to provide Feedback, and you should not submit any Feedback that you regard as confidential or proprietary.</p>
+    <p class="clause">9.2 You hereby grant Curnew Health a perpetual, irrevocable, worldwide, royalty-free, fully paid-up, transferable, and sublicensable licence to use, reproduce, modify, adapt, publish, translate, distribute, and display any Feedback in any medium and for any purpose, without attribution, compensation, or further consent.</p>
+    <p class="clause">9.3 You represent and warrant that you have all rights necessary to grant the foregoing licence and that the Feedback does not infringe the rights of any third party, does not contain personal health information respecting any identifiable individual, and is not confidential.</p>
+    <p class="clause">9.4 We assume no obligation to review, publish, retain, or respond to any Feedback, and we may remove or decline to act upon any submission at our sole discretion.</p>
+
+    <h2 id="s10">10. Third-Party Services and Links</h2>
+    <p class="clause">10.1 The Service incorporates, links to, and displays Third-Party Services, including mapping, geocoding, place-search, directions, tile-rendering, and font-delivery services. Your use of any Third-Party Service is governed by the terms of service and privacy policy of the applicable third party, which you are responsible for reviewing.</p>
+    <p class="clause">10.2 Curnew Health does not control, endorse, monitor, or assume responsibility for any Third-Party Service or for any content, product, service, policy, practice, availability, accuracy, or act or omission of any third party.</p>
+    <p class="clause">10.3 Links to external websites are provided for convenience only and do not signify approval or endorsement of the linked site or its operator. We reserve the right to remove any link at any time.</p>
+
+    <h2 id="s11">11. Privacy and Electronic Communications</h2>
+    <p class="clause">11.1 Our collection, use, disclosure, and retention of personal information in connection with the Service are governed by our Privacy Policy, which is incorporated into and forms part of these Terms by reference. By using the Service you acknowledge that you have had the opportunity to review the Privacy Policy.</p>
+    <p class="clause">11.2 The Service does not require registration and does not solicit the submission of personal health information. You are strongly advised not to transmit personal health information to us through the Service or by electronic mail.</p>
+    <p class="clause">11.3 Electronic mail is not a secure medium of communication. Any communication you send to us by electronic mail is sent at your own risk, and you consent to our replying by the same means.</p>
+    <p class="clause">11.4 By contacting us, you consent to receive electronic messages from us in reply and in connection with your inquiry for the purposes of Canada's anti-spam legislation. You may withdraw that consent at any time by notifying us at the address set out in Section 23.</p>
+    <p class="clause">11.5 In the event of a conflict between these Terms and the Privacy Policy in respect of the handling of personal information, the Privacy Policy governs.</p>
+
+    <h2 id="s12">12. Accessibility</h2>
+    <p class="clause">12.1 Curnew Health endeavours to make the Service usable by persons with disabilities and to have regard to the <i>Accessibility for Ontarians with Disabilities Act, 2005</i> and the regulations thereunder.</p>
+    <p class="clause">12.2 Accessibility notations appearing in Listings are supplied by Providers or derived from publicly available sources and are not verified by Curnew Health. Section 6 applies to such notations in the same manner as to all other Listing information.</p>
+    <p class="clause">12.3 If you encounter a barrier in accessing the Service, or require Content in an alternative format, please contact us at the address set out in Section 26 and we will endeavour to accommodate your request.</p>
+
+    <h2 id="s13">13. Disclaimer of Warranties</h2>
+    <p class="clause caps">13.1 The service and all content are provided on an "as is," "as available," and "with all faults" basis, without warranty, representation, condition, or guarantee of any kind, whether express, implied, statutory, collateral, or otherwise.</p>
+    <p class="clause caps">13.2 To the fullest extent permitted by applicable law, Curnew Health expressly disclaims all warranties and conditions, including any implied warranties or conditions of merchantability, merchantable quality, fitness for a particular purpose, durability, title, non-infringement, accuracy, completeness, currency, and quiet enjoyment, and any warranty or condition arising by statute, course of dealing, usage of trade, or otherwise.</p>
+    <p class="clause caps">13.3 Without limiting the foregoing, Curnew Health does not warrant that the service will be uninterrupted, timely, secure, or error-free; that defects will be corrected; that the service or any server through which it is made available is free of viruses or other harmful components; or that any content, listing, coordinate, distance, schedule, fee, or eligibility criterion is accurate, complete, current, or reliable.</p>
+    <p class="clause">13.4 No advice or information, whether oral or written, obtained by you from Curnew Health or through the Service shall create any warranty not expressly stated in these Terms.</p>
+    <p class="clause">13.5 Certain jurisdictions do not permit the exclusion of specified warranties or conditions. To the extent such exclusion is not permitted, the foregoing exclusions apply to the maximum extent permitted by Applicable Law, and any implied warranty or condition that cannot lawfully be excluded is limited in duration to the minimum period permitted by Applicable Law.</p>
+
+    <h2 id="s14">14. Assumption of Risk</h2>
+    <p class="clause">14.1 You acknowledge that physical activity and exercise carry inherent and significant risks, including musculoskeletal strain, sprain, and fracture; cardiovascular and cerebrovascular events; heat illness; falls; aggravation of pre-existing conditions, whether known or unknown; permanent disability; and death.</p>
+    <p class="clause caps">14.2 You knowingly, freely, and voluntarily assume all such risks, both known and unknown, arising from or relating to your participation in any program or activity that you locate, identify, or learn of through the service, and you accept full and sole responsibility for your own health, safety, and wellbeing.</p>
+    <p class="clause">14.3 You represent that you have obtained, or will obtain prior to participation, appropriate clearance from a qualified health professional as to your fitness to participate in any program you may pursue.</p>
+
+    <h2 id="s15">15. Release and Waiver of Claims</h2>
+    <p class="clause caps">15.1 To the fullest extent permitted by applicable law, you hereby irrevocably release, remise, waive, discharge, and covenant not to sue Curnew Health and each of its affiliates, principals, directors, officers, employees, agents, contractors, contributors, volunteers, successors, and assigns from and against any and all claims, demands, actions, causes of action, suits, proceedings, debts, liabilities, damages, losses, costs, and expenses of every kind and nature, whether known or unknown, foreseen or unforeseen, present or future, in contract, tort, negligence, statute, or otherwise, arising out of or relating in any way to your access to or use of the service, your reliance upon any content, or your participation in any program or activity identified through the service.</p>
+    <p class="clause">15.2 You acknowledge that this release is intended to be as broad and inclusive as is permitted by Applicable Law, and that if any portion hereof is held invalid, the balance shall continue in full force and effect.</p>
+    <p class="clause">15.3 Nothing in this Section 15 operates to release, waive, or limit any liability that cannot lawfully be released, waived, or limited, and nothing herein purports to limit the rights of a person who has not attained the age of majority, or of a parent or guardian acting on that person's behalf, beyond what is permitted by Applicable Law.</p>
+
+    <h2 id="s16">16. Limitation of Liability and Indemnification</h2>
+    <p class="clause caps">16.1 To the fullest extent permitted by applicable law, in no event shall Curnew Health or any of its affiliates, principals, directors, officers, employees, agents, contractors, contributors, or volunteers be liable for any indirect, incidental, special, exemplary, punitive, aggravated, or consequential damages, or for any loss of profits, revenue, data, goodwill, opportunity, or anticipated savings, or for any personal injury, bodily injury, emotional distress, or death, arising out of or relating to these terms or the service, whether founded in contract, tort, negligence, strict liability, statute, or any other theory, and whether or not Curnew Health has been advised of the possibility of such damages.</p>
+    <p class="clause caps">16.2 To the fullest extent permitted by applicable law, the aggregate liability of Curnew Health arising out of or relating to these terms or the service, from all causes of action and under all theories of liability, shall not exceed one hundred Canadian dollars (CAD $100.00).</p>
+    <p class="clause">16.3 The limitations set out in this Section 16 apply notwithstanding the failure of any essential purpose of any limited remedy, and reflect a reasonable allocation of risk between the parties in consideration of the Service being made available to you at no charge.</p>
+    <p class="clause">16.4 You agree to indemnify, defend, and hold harmless Curnew Health and each of its affiliates, principals, directors, officers, employees, agents, contractors, contributors, and volunteers from and against any and all claims, liabilities, damages, losses, costs, and expenses, including reasonable legal fees on a full indemnity basis, arising out of or relating to your use of the Service, your breach of these Terms, your violation of Applicable Law, or your infringement of the rights of any third party.</p>
+    <p class="clause">16.5 Certain jurisdictions do not permit the exclusion or limitation of liability for specified damages. To the extent such exclusion or limitation is not permitted, our liability is limited to the maximum extent permitted by Applicable Law.</p>
+
+    <h2 id="s17">17. Dispute Resolution; Binding Arbitration; Class Action Waiver</h2>
+    <p class="clause">17.1 <i>Informal resolution.</i> Prior to commencing any formal proceeding, you agree to deliver written notice of the dispute to us at the address set out in Section 23, describing the nature and basis of the claim and the relief sought, and to negotiate in good faith for a period of thirty (30) days following receipt of such notice.</p>
+    <p class="clause">17.2 <i>Agreement to arbitrate.</i> Except as expressly provided in Sections 17.4 and 17.8, any dispute, controversy, or claim arising out of, relating to, or in connection with these Terms or the Service, including in respect of their formation, existence, breach, termination, enforcement, interpretation, validity, or enforceability, that is not resolved pursuant to Section 17.1 shall be referred to and finally resolved by private, confidential, and binding arbitration before a single arbitrator pursuant to the <i>Arbitration Act, 1991</i> (Ontario), as amended.</p>
+    <p class="clause">17.3 <i>Procedure.</i> The seat of the arbitration shall be Hamilton, Ontario, and the language of the arbitration shall be English. The arbitrator shall be selected by mutual agreement of the parties, failing which the arbitrator shall be appointed in accordance with the said Act. The award of the arbitrator shall be final and binding upon the parties, and judgment thereon may be entered in any court of competent jurisdiction. Each party shall bear its own costs of the arbitration unless the arbitrator determines otherwise.</p>
+    <p class="clause">17.4 <i>Exceptions.</i> Notwithstanding Section 17.2, either party may (a) bring an individual claim in a court of competent jurisdiction sitting in small claims, and (b) seek interim, injunctive, or other equitable relief from a court of competent jurisdiction to prevent the actual or threatened infringement or misappropriation of intellectual property or unauthorized access to the Service.</p>
+    <p class="clause caps">17.5 Class action waiver. All disputes shall be brought solely in your individual capacity and not as a plaintiff or class member in any purported class, collective, consolidated, coordinated, or representative proceeding. The arbitrator shall have no authority to consolidate the claims of multiple parties or to preside over any form of representative or class proceeding.</p>
+    <p class="clause">17.6 <i>Limitation period.</i> To the fullest extent permitted by Applicable Law, any claim arising out of or relating to these Terms or the Service must be commenced within one (1) year after the cause of action accrues, failing which such claim is permanently barred, save where a longer period is prescribed by Applicable Law and may not be varied by agreement.</p>
+    <p class="clause">17.7 <i>Limits and severability.</i> This Section 17 applies only to the extent permitted by Applicable Law. Nothing herein derogates from any right conferred upon you by the <i>Consumer Protection Act, 2002</i> (Ontario) or by other consumer protection legislation, including any right to commence or participate in a proceeding in court that such legislation preserves notwithstanding an agreement to arbitrate. If any portion of this Section 17 is found to be unenforceable, that portion shall be severed and the remainder shall continue to apply, and any dispute not capable of resolution by arbitration shall be determined exclusively by the courts of the Province of Ontario.</p>
+    <p class="clause">17.8 <i>Right to opt out.</i> You may elect to opt out of the arbitration provision and class action waiver set out in Sections 17.2 and 17.5 by delivering written notice of that election to us at the address set out in Section 23 within thirty (30) days after you first access the Service. Such notice must state your name, your address, and your intention to opt out. An election to opt out does not affect any other provision of these Terms, and no adverse consequence shall follow from it.</p>
+
+    <h2 id="s18">18. Removal Requests and Corrections</h2>
+    <p class="clause">18.1 If your program is featured here and you would like it removed or any details corrected, please contact us at drcurnewvolunteering@gmail.com.</p>
+    <p class="clause">18.2 We endeavour to action verified removal and correction requests promptly upon receipt. We may require reasonable confirmation that the requesting party is authorized to act on behalf of the Provider concerned.</p>
+    <p class="clause">18.3 The removal of a Listing does not give rise to any claim, entitlement, or liability, and we reserve the right to add, amend, decline to add, or remove any Listing at our sole discretion, for any reason or for no reason, without notice.</p>
+
+    <h2 id="s19">19. Intellectual Property Complaints</h2>
+    <p class="clause">19.1 We respect the intellectual property rights of others. If you believe that Content available through the Service infringes a copyright, trade-mark, or other right in which you hold an interest, please notify us at the address set out in Section 23.</p>
+    <p class="clause">19.2 Your notice should identify the work or mark alleged to have been infringed, identify the Content alleged to be infringing with sufficient particularity to permit us to locate it, provide your contact particulars, and include a statement that you have a good faith belief that the use complained of is not authorized by the rights holder, its agent, or Applicable Law.</p>
+    <p class="clause">19.3 We may remove or disable access to Content that is the subject of a notice under this Section pending resolution, and we may terminate access for any person determined to be a repeat infringer.</p>
+
+    <h2 id="s20">20. Modification of These Terms</h2>
+    <p class="clause">20.1 We reserve the right to amend, restate, supplement, or replace these Terms at any time in our sole discretion. The revised Terms take effect upon posting to the Service, and the "Last revised" date and version number set out above will be updated accordingly.</p>
+    <p class="clause">20.2 It is your responsibility to review these Terms periodically. Your continued access to or use of the Service after the effective date of any revision constitutes your acceptance of the revised Terms. If you do not agree to any revision, your sole and exclusive remedy is to discontinue use of the Service.</p>
+    <p class="clause">20.3 Where a revision materially and adversely affects your rights, we will endeavour to provide reasonable prominent notice on the Service, though no failure to do so shall give rise to any liability.</p>
+
+    <h2 id="s21">21. Suspension and Termination</h2>
+    <p class="clause">21.1 We may suspend, restrict, or terminate your access to the Service, in whole or in part, at any time, with or without cause and with or without notice, and without liability to you.</p>
+    <p class="clause">21.2 Sections 4.3, 5, 6, 7.3, 8, 9, 10, 13, 14, 15, 16, 17, 19, 22, 23, 24, and 25, together with any other provision that by its nature is intended to survive, shall survive any termination or expiry of these Terms.</p>
+
+    <h2 id="s22">22. Governing Law and Jurisdiction</h2>
+    <p class="clause">22.1 These Terms and any dispute arising out of or relating to them or to the Service shall be governed by and construed in accordance with the laws of the Province of Ontario and the federal laws of Canada applicable therein, without regard to any conflict of laws principle that would result in the application of the law of another jurisdiction.</p>
+    <p class="clause">22.2 Subject to Section 17, the parties irrevocably attorn to the exclusive jurisdiction of the courts of the Province of Ontario sitting in the City of Hamilton, and to the courts of appeal therefrom.</p>
+    <p class="clause">22.3 The United Nations Convention on Contracts for the International Sale of Goods does not apply to these Terms.</p>
+    <p class="clause">22.4 The parties have required that these Terms and all related documents be drawn up in the English language. Les parties ont exig&eacute; que la pr&eacute;sente convention et tous les documents qui s'y rattachent soient r&eacute;dig&eacute;s en langue anglaise.</p>
+
+    <h2 id="s23">23. Notices</h2>
+    <p class="clause">23.1 Notices to Curnew Health under these Terms shall be delivered in writing to the address for notices set out at the head of these Terms, or by electronic mail to drcurnewvolunteering@gmail.com, and shall be deemed received on the next business day following delivery or transmission.</p>
+    <p class="clause">23.2 Notices to you may be given by posting to the Service, and shall be deemed received upon posting. You are responsible for keeping any contact particulars you provide to us current.</p>
+
+    <h2 id="s24">24. Severability and Waiver</h2>
+    <p class="clause">24.1 If any provision of these Terms is held to be invalid, illegal, or unenforceable in whole or in part, that provision shall be severed or read down only to the extent necessary, and the remaining provisions shall continue in full force and effect.</p>
+    <p class="clause">24.2 No failure or delay by Curnew Health in exercising any right, power, or remedy under these Terms shall operate as a waiver thereof, and no single or partial exercise shall preclude any further exercise of that or any other right, power, or remedy. No waiver is effective unless made in writing.</p>
+
+    <h2 id="s25">25. General Provisions</h2>
+    <p class="clause">25.1 <i>Entire agreement.</i> These Terms constitute the entire agreement between you and Curnew Health in respect of the Service and supersede all prior and contemporaneous understandings, communications, representations, and agreements, whether oral or written, in respect of the subject matter hereof.</p>
+    <p class="clause">25.2 <i>Assignment.</i> You may not assign or transfer these Terms or any right or obligation hereunder without our prior written consent. We may assign these Terms without restriction. These Terms enure to the benefit of and are binding upon the parties and their respective successors and permitted assigns.</p>
+    <p class="clause">25.3 <i>No third-party beneficiaries.</i> Save in respect of the persons released and indemnified under Sections 15 and 16, these Terms do not confer any right or remedy upon any person other than the parties hereto.</p>
+    <p class="clause">25.4 <i>Force majeure.</i> Curnew Health shall not be liable for any failure or delay in performance arising from any cause beyond its reasonable control.</p>
+    <p class="clause">25.5 <i>Interpretation.</i> Headings are inserted for convenience of reference only and shall not affect the interpretation of these Terms. The words "including" and "includes" are to be read as being followed by the words "without limitation." References to the singular include the plural and vice versa. These Terms shall not be construed against any party by reason of that party having drafted them.</p>
+    <p class="clause">25.6 <i>Relationship of the parties.</i> Nothing in these Terms constitutes either party the agent, partner, or joint venturer of the other.</p>
+    <p class="clause">25.7 <i>Counterparts and electronic delivery.</i> Any notice or agreement contemplated by these Terms may be delivered electronically and shall have the same effect as delivery of an original.</p>
+
+    <h2 id="s26">26. Contact Information</h2>
+    <p class="clause">26.1 Questions, notices, accessibility requests, removal requests, and correction requests concerning the Service or these Terms may be directed to Curnew Health at drcurnewvolunteering@gmail.com, or in writing to the address for notices set out at the head of these Terms.</p>
+
+    <div class="backwrap"><button class="btn sec" type="button" id="termsBack">Back to search</button></div>
+  </div>
+</div>
+
+<!-- ================= PRIVACY ================= -->
+<div class="screen" id="screen-privacy">
+  <div class="legaldoc">
+    <h1 class="doctitle">Privacy Policy</h1>
+    <p class="docsub">Exercise Hub</p>
+    <hr class="rule">
+
+    <p class="partyblock">
+      <b>Organization:</b> Curnew Health<br>
+      <b>Address:</b> 232 Cannon Street East, Suite 2A, Hamilton, Ontario, Canada L8L 0A9<br>
+      <b>Privacy Officer:</b> drcurnewvolunteering@gmail.com<br>
+      <b>Effective date:</b> August 6, 2026 &nbsp;&nbsp;<b>Last revised:</b> August 6, 2026 &nbsp;&nbsp;<b>Version:</b> 1.0
+    </p>
+
+    <p class="lead">Curnew Health ("<b>we</b>," "<b>us</b>," or "<b>our</b>") operates the Exercise Hub website (the "<b>Service</b>"). This Privacy Policy (the "<b>Policy</b>") describes how we collect, use, disclose, and safeguard personal information in connection with the Service, and the choices available to you. This Policy forms part of, and should be read together with, our Terms of Service.</p>
+
+    <p class="caps">The Service is an informational directory. It does not require an account, and it is not intended to receive personal health information. Please do not send us information about your health, your diagnosis, or your treatment through this website or by electronic mail.</p>
+
+    <div class="toc">
+      <h3>Contents</h3>
+      <ol>
+        <li><button type="button" data-scroll="p1">Introduction and Scope</button></li>
+        <li><button type="button" data-scroll="p2">Definitions</button></li>
+        <li><button type="button" data-scroll="p3">Information We Collect</button></li>
+        <li><button type="button" data-scroll="p4">Purposes of Collection and Use</button></li>
+        <li><button type="button" data-scroll="p5">Consent</button></li>
+        <li><button type="button" data-scroll="p6">Cookies, Local Storage, and Similar Technologies</button></li>
+        <li><button type="button" data-scroll="p7">Third-Party Services and Service Providers</button></li>
+        <li><button type="button" data-scroll="p8">Disclosure of Personal Information</button></li>
+        <li><button type="button" data-scroll="p9">Storage, Processing, and Cross-Border Transfer</button></li>
+        <li><button type="button" data-scroll="p10">Retention</button></li>
+        <li><button type="button" data-scroll="p11">Safeguards</button></li>
+        <li><button type="button" data-scroll="p12">Your Rights of Access, Correction, and Withdrawal</button></li>
+        <li><button type="button" data-scroll="p13">Young Persons</button></li>
+        <li><button type="button" data-scroll="p14">Personal Health Information</button></li>
+        <li><button type="button" data-scroll="p15">Complaints and Oversight</button></li>
+        <li><button type="button" data-scroll="p16">Changes to This Policy</button></li>
+        <li><button type="button" data-scroll="p17">Contact and Privacy Officer</button></li>
+      </ol>
+    </div>
+
+    <h2 id="p1">1. Introduction and Scope</h2>
+    <p class="clause">1.1 We are committed to protecting personal information in accordance with the <i>Personal Information Protection and Electronic Documents Act</i> (Canada) and other applicable privacy legislation.</p>
+    <p class="clause">1.2 This Policy applies to personal information collected through the Service. It does not apply to information collected by any third party, including any Provider you contact, or by any third-party website or service that you access from the Service.</p>
+    <p class="clause">1.3 This Policy does not apply to personal health information collected, used, or disclosed by Curnew Health in the course of providing health care, which is governed by the <i>Personal Health Information Protection Act, 2004</i> (Ontario) and by our separate clinical privacy practices.</p>
+    <p class="clause">1.4 By using the Service, you acknowledge that you have read and understood this Policy.</p>
+
+    <h2 id="p2">2. Definitions</h2>
+    <p class="clause">2.1 "<b>Personal information</b>" means information about an identifiable individual, but does not include business contact information used solely for the purpose of communicating with an individual in relation to their employment, business, or profession.</p>
+    <p class="clause">2.2 "<b>Personal health information</b>" has the meaning given to that term in the <i>Personal Health Information Protection Act, 2004</i> (Ontario).</p>
+    <p class="clause">2.3 "<b>Third-Party Service</b>" means any product or service operated by a party other than Curnew Health that is embedded in, linked from, or otherwise accessed through the Service.</p>
+    <p class="clause">2.4 "<b>Listing</b>" means an entry in the Service describing a program, class, service, facility, organization, or activity.</p>
+
+    <h2 id="p3">3. Information We Collect</h2>
+    <p class="clause">3.1 <i>Information you provide voluntarily.</i> If you contact us by electronic mail, we receive your electronic mail address and any information you choose to include in your message, including your name and the particulars of a removal request, correction, or suggested Listing.</p>
+    <p class="clause">3.2 <i>Search inputs.</i> Search terms, filter selections, and a postal code or address that you enter are processed in order to display results. Where a postal code or address is entered, it may be transmitted to a Third-Party Service for the purpose of resolving it to a geographic coordinate.</p>
+    <p class="clause">3.3 <i>Precise location.</i> If, and only if, you affirmatively activate the location feature and grant permission through your browser, your device transmits an approximate geographic coordinate, which is used to sort Listings by distance. You may decline or later revoke this permission through your browser settings at any time.</p>
+    <p class="clause">3.4 <i>Technical information.</i> Our hosting provider and the operators of Third-Party Services may automatically log technical information such as internet protocol address, browser type and version, operating system, referring page, and date and time of access, for the purposes of delivering content, maintaining security, and diagnosing faults.</p>
+    <p class="clause">3.5 <i>Information we do not collect.</i> We do not require or maintain user accounts, and we do not knowingly collect personal health information, financial account information, or government identifiers through the Service.</p>
+    <p class="clause">3.6 <i>Listing information.</i> Information appearing in Listings is drawn from publicly available sources and from information supplied by Providers. Contact particulars in Listings are business contact information and are not personal information for the purposes of applicable privacy legislation.</p>
+
+    <h2 id="p4">4. Purposes of Collection and Use</h2>
+    <p class="clause">4.1 We collect and use information for the following purposes only:</p>
+    <p class="sub">(a) to operate, display, and maintain the Service and to return search results relevant to the location and criteria you select;</p>
+    <p class="sub">(b) to respond to inquiries, removal requests, corrections, and suggested Listings that you send to us;</p>
+    <p class="sub">(c) to maintain the security, availability, and integrity of the Service and to detect, prevent, and investigate misuse;</p>
+    <p class="sub">(d) to understand, in aggregate and non-identifying form, how the Service is used so that it may be improved; and</p>
+    <p class="sub">(e) to comply with Applicable Law and to establish, exercise, or defend legal claims.</p>
+    <p class="clause">4.2 We do not sell, rent, trade, or licence personal information, and we do not use personal information for behavioural advertising or for automated decision-making that produces legal or similarly significant effects.</p>
+    <p class="clause">4.3 We will not use personal information for any new purpose without first identifying that purpose and obtaining consent, except where permitted or required by Applicable Law.</p>
+
+    <h2 id="p5">5. Consent</h2>
+    <p class="clause">5.1 By providing personal information to us, you consent to its collection, use, and disclosure in accordance with this Policy.</p>
+    <p class="clause">5.2 Consent for the location feature is express and is given through your browser permission prompt. Consent for the processing of search inputs is implied by your submission of them.</p>
+    <p class="clause">5.3 You may withdraw consent at any time, subject to legal and contractual restrictions and reasonable notice, by contacting our Privacy Officer. Withdrawal of consent may limit our ability to respond to your inquiry or to provide distance-based results.</p>
+    <p class="clause">5.4 We may collect, use, or disclose personal information without consent where permitted or required by Applicable Law.</p>
+
+    <h2 id="p6">6. Cookies, Local Storage, and Similar Technologies</h2>
+    <p class="clause">6.1 The Service does not set advertising cookies and does not employ cross-site tracking technologies.</p>
+    <p class="clause">6.2 Filter selections and saved Listings are held transiently in the memory of your browser for the duration of your visit and are discarded when the page is closed or reloaded.</p>
+    <p class="clause">6.3 Third-Party Services, including mapping and font-delivery services, may set cookies or use local storage in accordance with their own policies. You may control cookies through your browser settings, though doing so may impair the functionality of the Service.</p>
+    <p class="clause">6.4 We honour browser-level privacy signals to the extent required by Applicable Law.</p>
+
+    <h2 id="p7">7. Third-Party Services and Service Providers</h2>
+    <p class="clause">7.1 The Service relies upon Third-Party Services for hosting, content delivery, mapping, geocoding, place search, directions, and typography. When such a service is invoked, your internet protocol address and the relevant request data are transmitted to the operator of that service.</p>
+    <p class="clause">7.2 Each such operator processes information under its own privacy policy and terms, which we do not control and for which we are not responsible. We encourage you to review those policies.</p>
+    <p class="clause">7.3 Where we engage a service provider to process personal information on our behalf, we use contractual or other means to require a comparable level of protection while the information is being processed by that provider.</p>
+
+    <h2 id="p8">8. Disclosure of Personal Information</h2>
+    <p class="clause">8.1 We disclose personal information only in the following circumstances:</p>
+    <p class="sub">(a) to service providers engaged to perform functions on our behalf, and only to the extent necessary for those functions;</p>
+    <p class="sub">(b) where you have consented to the disclosure;</p>
+    <p class="sub">(c) where required or permitted by Applicable Law, including in response to a lawful demand, subpoena, warrant, or order of a court or regulatory authority of competent jurisdiction;</p>
+    <p class="sub">(d) where necessary to establish, exercise, or defend legal claims, or to investigate a suspected breach of our Terms of Service; and</p>
+    <p class="sub">(e) in connection with a merger, reorganization, or transfer of all or part of our operations, subject to the recipient being bound by terms consistent with this Policy.</p>
+    <p class="clause">8.2 We do not disclose personal information to Providers. If you contact a Provider directly, that communication is governed by the Provider's own privacy practices.</p>
+
+    <h2 id="p9">9. Storage, Processing, and Cross-Border Transfer</h2>
+    <p class="clause">9.1 The Service is hosted, and Third-Party Services are operated, on infrastructure that may be located outside Canada, including in the United States.</p>
+    <p class="clause">9.2 Information stored or processed in a foreign jurisdiction is subject to the laws of that jurisdiction and may be accessible to the courts, law enforcement, and national security authorities of that jurisdiction.</p>
+    <p class="clause">9.3 You may obtain information about our policies and practices respecting service providers located outside Canada by contacting our Privacy Officer.</p>
+
+    <h2 id="p10">10. Retention</h2>
+    <p class="clause">10.1 Search inputs and location data are processed transiently for the purpose of returning results and are not retained by us in an identifiable form.</p>
+    <p class="clause">10.2 Correspondence you send to us is retained only for so long as is necessary to respond to and document the matter, and for such further period as may be required to satisfy legal or record-keeping obligations, after which it is deleted or de-identified.</p>
+    <p class="clause">10.3 Technical logs maintained by our hosting provider and by Third-Party Services are retained in accordance with the retention practices of those providers.</p>
+
+    <h2 id="p11">11. Safeguards</h2>
+    <p class="clause">11.1 We maintain physical, organizational, and technological safeguards appropriate to the sensitivity of the information, including transport-layer encryption of the Service and restriction of access to correspondence to those persons who require it.</p>
+    <p class="clause">11.2 No method of transmission or storage is perfectly secure. While we take reasonable measures to protect personal information, we cannot guarantee its absolute security, and any transmission is made at your own risk.</p>
+    <p class="clause">11.3 In the event of a breach of security safeguards creating a real risk of significant harm, we will notify affected individuals and the appropriate regulator as required by Applicable Law.</p>
+
+    <h2 id="p12">12. Your Rights of Access, Correction, and Withdrawal</h2>
+    <p class="clause">12.1 Subject to limited exceptions prescribed by Applicable Law, you have the right to request access to the personal information we hold about you, to be informed of how it has been used and to whom it has been disclosed, and to request correction of any inaccuracy.</p>
+    <p class="clause">12.2 Requests should be made in writing to our Privacy Officer and should contain sufficient particulars to permit us to locate the information. We may require verification of identity before responding.</p>
+    <p class="clause">12.3 We will respond within thirty (30) days of receipt, or within such extended period as is permitted by Applicable Law, and will advise you in writing of any extension and the reasons for it.</p>
+    <p class="clause">12.4 Where a request is refused in whole or in part, we will provide reasons and inform you of any recourse available to you.</p>
+    <p class="clause">12.5 Access is generally provided without charge. Where a nominal cost-recovery fee would apply, we will inform you of the estimated amount in advance and provide an opportunity to withdraw or modify the request.</p>
+
+    <h2 id="p13">13. Young Persons</h2>
+    <p class="clause">13.1 The Service is intended for use by adults, and by young persons with the involvement of a parent or legal guardian. Certain Listings describe programs for children and youth and are directed to the parents and guardians of those children.</p>
+    <p class="clause">13.2 We do not knowingly collect personal information from a child. If you believe a child has provided personal information to us, please contact our Privacy Officer and we will delete it.</p>
+
+    <h2 id="p14">14. Personal Health Information</h2>
+    <p class="clause">14.1 The Service is not a health record, a clinical system, or a means of communicating with a health care practitioner. It is not designed or secured for the receipt of personal health information.</p>
+    <p class="clause">14.2 If you send us personal health information notwithstanding the warnings in this Policy, we will handle it in accordance with Applicable Law and will delete it once the matter to which it relates has been addressed.</p>
+    <p class="clause">14.3 Nothing in this Policy creates a physician-patient or other professional relationship, and nothing in it alters the obligations of Curnew Health as a health information custodian in the course of providing health care.</p>
+
+    <h2 id="p15">15. Complaints and Oversight</h2>
+    <p class="clause">15.1 If you have a concern regarding our handling of personal information, please contact our Privacy Officer at the address set out in Section 17. We will acknowledge your concern, investigate it, and inform you of the outcome and of any remedial action taken.</p>
+    <p class="clause">15.2 If your concern is not resolved to your satisfaction, you may contact the Office of the Privacy Commissioner of Canada, or, in respect of personal health information, the Information and Privacy Commissioner of Ontario.</p>
+
+    <h2 id="p16">16. Changes to This Policy</h2>
+    <p class="clause">16.1 We may amend this Policy from time to time. The revised Policy takes effect upon posting to the Service, and the "Last revised" date and version number set out above will be updated accordingly.</p>
+    <p class="clause">16.2 Where an amendment materially and adversely affects the handling of personal information previously collected, we will endeavour to provide reasonable prominent notice on the Service.</p>
+    <p class="clause">16.3 Your continued use of the Service following the posting of an amendment constitutes acceptance of the amended Policy.</p>
+
+    <h2 id="p17">17. Contact and Privacy Officer</h2>
+    <p class="clause">17.1 Curnew Health has designated a Privacy Officer who is accountable for compliance with this Policy.</p>
+    <p class="clause">17.2 Inquiries, access requests, correction requests, withdrawals of consent, and complaints may be directed to the Privacy Officer at drcurnewvolunteering@gmail.com, or in writing to the address set out at the head of this Policy.</p>
+
+    <div class="backwrap"><button class="btn sec" type="button" id="privacyBack">Back to search</button></div>
+  </div>
+</div>
+
+<!-- detail slide-over -->
+<div class="scrim" id="scrim"></div>
+<aside class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="dhead" style="position:relative">
+    <button class="dclose" type="button" id="dClose" aria-label="Close program details">&times;</button>
+    <h2 id="dTitle"></h2>
+    <p id="dOrg"></p>
+  </div>
+  <div class="dbody" id="dBody"></div>
+  <div class="dfoot" id="dFoot"></div>
+</aside>
+
+<footer class="sitefoot">
+  <div class="sitefoot-inner">
+    <div class="credit">An Initiative by <a href="https://drcurnewhealth.com" target="_blank" rel="noopener">Curnew Health</a></div>
+    <nav>
+      <a class="live" href="mailto:drcurnewvolunteering@gmail.com?subject=Suggest%20a%20listing%20for%20Exercise%20Hub">Suggest a program</a>
+      <button type="button" class="live js-terms">Terms of Use</button>
+      <button type="button" class="live js-privacy">Privacy Policy</button>
+    </nav>
+  </div>
+  <div class="footlegal">
+    <p>Exercise Hub is a free public directory provided for general information only. It is not medical advice
+       and listings are not endorsements. Use of this site is at your own risk and subject to our
+       <button type="button" class="linkinline js-terms">Terms of Use</button> &amp;
+       <button type="button" class="linkinline js-privacy">Privacy Policy</button></p>
+    <p>If your program is featured here and you would like it removed or any details corrected, please contact us at
+       <a href="mailto:drcurnewvolunteering@gmail.com">drcurnewvolunteering@gmail.com</a>.</p>
+    <p>&copy; <span class="js-yr">2026</span> Curnew Health. All rights reserved. Developed by Hirday Josan.</p>
+  </div>
+</footer>
+
+<script src="/vendor/leaflet/leaflet.js" defer></script>
+<script src="/js/app.js" defer></script>
+</body>
+</html>
