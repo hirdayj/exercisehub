@@ -23,6 +23,13 @@ const curated = read("data/curated.json");
 
 const OLDER = /55\+|older adult|senior/i;
 
+// Sheet rows that repeat a listing already in the directory. They stay in the database for
+// the record but aren't shown. Give the listing that covers them and why.
+const DUPLICATES = {
+  "mcmaster-pace-physical-activity-centre-of-excellence":
+    "The umbrella entry for PACE. Its six programs are listed one by one (pace-*), at the same address.",
+};
+
 /** Filter keys for "who it's for". Only from wording that says so plainly. */
 function populationsFor(row) {
   const text = `${row.audience ?? ""} ${row.name}`;
@@ -75,6 +82,7 @@ function fromSheet(row) {
     extra: row.extra ?? {},
     source: "sheet-2026-10",
     checked_on: row.checked_on,
+    published: DUPLICATES[row.id] ? 0 : 1,
   };
 }
 
@@ -116,16 +124,30 @@ function fromCurated(p) {
     extra: {},
     source: "curated",
     checked_on: null,
+    published: 1,
   };
 }
 
 const rows = [...curated.map(fromCurated), ...sheet.map(fromSheet)];
 
+for (const id of Object.keys(DUPLICATES)) {
+  if (!rows.some((r) => r.id === id)) throw new Error(`DUPLICATES names a listing that doesn't exist: ${id}`);
+}
+
+// Refuse an import that would show the same place twice: same id, or the same name once case,
+// punctuation and "the" are ignored. A different program at a shared address is fine.
 const ids = new Set();
+const names = new Map();
+const normal = (n) => n.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+  .replace(/[’'`]/g, "").replace(/\bthe\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 for (const r of rows) {
   if (ids.has(r.id)) throw new Error(`Duplicate id: ${r.id}`);
   ids.add(r.id);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.id)) throw new Error(`Bad id: ${r.id}`);
+  if (!r.published) continue;
+  const key = normal(r.name);
+  if (names.has(key)) throw new Error(`Two listings named "${r.name}": ${names.get(key)} and ${r.id}. Add one to DUPLICATES.`);
+  names.set(key, r.id);
 }
 
 const COLS = Object.keys(rows[0]);

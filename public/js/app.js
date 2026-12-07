@@ -468,7 +468,7 @@ function update(fit){
 
   const chosen = hasCriteria();
   if(!chosen) $("#tally").innerHTML = "";
-  else $("#tally").innerHTML = n ? `<b>${n}</b> program${n===1?"":"s"} match so far`
+  else $("#tally").innerHTML = n ? `<b>${n}</b> listing${n===1?"":"s"} match so far`
                                  : `<b>0</b> match. Try removing a filter.`;
   $("#goResults").disabled = n===0;
 

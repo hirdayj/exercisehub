@@ -11,11 +11,20 @@ describe("listings API", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toContain("public");
     const { listings } = (await res.json()) as { listings: Listing[] };
-    expect(listings).toHaveLength(111);
+    expect(listings).toHaveLength(110);
     const kinds = Object.groupBy(listings, (l) => l.kind);
     expect(kinds.facility).toHaveLength(43);
-    expect(kinds.program).toHaveLength(53);
+    expect(kinds.program).toHaveLength(52);
     expect(kinds.trail).toHaveLength(15);
+  });
+
+  it("shows each place once", async () => {
+    const { listings } = (await (await get("/api/listings")).json()) as { listings: Listing[] };
+    const names = listings.map((l) => l.name.toLowerCase().trim());
+    expect(new Set(names).size).toBe(names.length);
+    // The sheet's PACE umbrella entry repeats the six PACE programs, so it is hidden.
+    expect(listings.filter((l) => l.host?.startsWith("PACE"))).toHaveLength(6);
+    expect((await get("/api/listings/mcmaster-pace-physical-activity-centre-of-excellence")).status).toBe(404);
   });
 
   it("keeps unconfirmed facts as null instead of guessing", async () => {
@@ -41,7 +50,7 @@ describe("listings API", () => {
 
   it("reports health", async () => {
     const res = await get("/api/health");
-    expect(await res.json()).toEqual({ ok: true, listings: 111 });
+    expect(await res.json()).toEqual({ ok: true, listings: 110 });
   });
 });
 

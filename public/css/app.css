@@ -464,3 +464,32 @@ a.ghost-link{text-decoration:none;display:inline-flex;align-items:center;min-hei
   .meta a{color:#000;text-decoration:none}
   .carenote{border:none;padding:0}
 }
+
+/* ---------- touch fixes from phone testing (iPhone SE to iPad mini) ---------- */
+button,a,label,.tile,.chip{-webkit-tap-highlight-color:transparent}
+/* Bigger tap areas without changing how things look. */
+.bm{padding:12px;margin:-12px -12px -12px -4px}
+.meta a,.drow a{display:inline-block;padding:7px 0;margin:-7px 0}
+.namebtn{padding:4px 0;margin:-4px 0}
+.reset{padding:10px 6px;margin:-10px -6px}
+.rangewrap input[type=range]{height:32px}
+/* iOS Safari zooms the whole page when a text box under 16px is tapped. */
+@media (max-width:1024px){
+  .seg input,.seg select,.subbar .seg input,.subbar .seg select,.sortsel{font-size:16px}
+  .seg input,.seg select{min-height:28px}
+}
+@media (max-width:720px){
+  /* On a phone the search bar scrolls away with the page instead of covering a quarter of it. */
+  .subbar{position:static}
+  .subbar .seg label{white-space:nowrap}
+  /* Saved and filters as one row of two buttons; the filters open as their own card. */
+  .rail{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;background:none;border:none;box-shadow:none}
+  .rail .savedbtn,.rail .railtoggle{margin:0;min-height:44px}
+  .rail .railbody{grid-column:1 / -1;background:var(--surface);border:1px solid var(--line);
+    border-radius:16px;padding:16px}
+  .shell > *{min-width:0}
+  .resulthead{flex-wrap:wrap;row-gap:8px}
+  .sortwrap{width:100%;white-space:nowrap}
+  .sortwrap .sortsel{flex:1;min-width:0}
+  .printbtn{white-space:nowrap;min-height:40px}
+}

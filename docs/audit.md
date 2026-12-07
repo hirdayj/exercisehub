@@ -18,7 +18,7 @@ This audit covers the site as it was on GitHub Pages (one 1,867-line `index.html
 ### P0: blocking
 
 - **A failed map load blanked the results page.** Leaflet, the map library, came from `cdnjs.cloudflare.com`. When that host was blocked (some hospital and clinic networks block CDNs), the script stopped before any results were drawn, so the list was empty, not just the map. Leaflet is now served from the site itself, and if it still fails, the page shows "The map couldn't load. Every result is still in the list." The before screenshot shows the blank page.
-- **The directory was 12 hard-coded programs.** It now holds 111 listings in a Cloudflare D1 database: the 12 original programs plus the student's 99 (43 facilities, 41 programs and 15 walking routes). The page loads them from `/api/listings`, with loading and error states and a retry button.
+- **The directory was 12 hard-coded programs.** It now holds 111 listings in a Cloudflare D1 database (110 shown, one hidden duplicate): the 12 original programs plus the student's 99 (43 facilities, 41 programs and 15 walking routes). The page loads them from `/api/listings`, with loading and error states and a retry button.
 
 ### P1: major
 
@@ -47,15 +47,28 @@ This audit covers the site as it was on GitHub Pages (one 1,867-line `index.html
 - A Content Security Policy is sent in **report-only** mode. It logs anything it would block without breaking the page. Once the live site's console shows no warnings, switch it to enforcing (see below).
 - `www.exercisehub.ca` and any other hostname redirect to `exercisehub.ca`.
 
+## Phone and tablet testing
+
+`scripts/mobile-check.cjs` drives the site by touch as an iPhone SE, iPhone 15 Pro, Pixel 7 and iPad mini, in Chromium's device emulation. All 88 checks pass: guided search, filters, list and map, the detail panel, saving, tap-to-call, postal search, the back button, landscape, 130% text, tap targets and text-box sizes. Testing found and fixed these:
+
+- **iPhones zoomed into the page when a search box was tapped**, because the boxes used text under 16px. They now use 16px on phones and tablets.
+- **Tap targets were tiny.** The save icon was 21px, phone links 15px tall and the distance slider 16px. The tap areas are now at least 24px, and the save icon is 45px.
+- **On a phone, no result showed on the first screen.** The search bar no longer stays pinned on phones, and "View saved" and "Show filters" share one row.
+- The sort row wrapped badly ("Sort / by", "Print this / list"), and a phone-only layout bug made the page wider than the screen.
+- Tapping a tile flashed blue (the browser's default tap highlight).
+
+These checks use Chromium, not Safari. Before launch, try the site by hand on a real iPhone: the address search box, tapping a phone number, and directions opening Google Maps.
+
 ## Still open
 
 | Priority | Issue | What to do |
 |---|---|---|
-| P1 | **The 12 original programs aren't backed by the research sheet.** None of them appears in it by name. All 12 say "wheelchair accessible", and several costs and phone numbers differ from what the sheet found for the same host (PACE's sheet row says "Contact program for fees" and uses extension 27223). | Someone should call PACE, the YMCA and the City and confirm each one. Until then they show as written. |
+| P1 | **The 12 original programs aren't backed by the research sheet.** They have no duplicates among themselves, and the sheet's one duplicate (its PACE umbrella row, which repeats the six PACE programs) is hidden; see `DUPLICATES` in `scripts/build-seed.mjs`. None of them appears in it by name. All 12 say "wheelchair accessible", and several costs and phone numbers differ from what the sheet found for the same host (PACE's sheet row says "Contact program for fees" and uses extension 27223). | Someone should call PACE, the YMCA and the City and confirm each one. Until then they show as written. |
 | P1 | **The Google Maps key is in the page.** This is normal for a browser key, but it must be restricted, or anyone can run up its bill. | Google Cloud Console → APIs & Services → Credentials → the key → Application restrictions → Websites: add `exercisehub.ca/*` and `www.exercisehub.ca/*`. Place search breaks on the new domain until you do. |
 | P2 | Some addresses won't place on the map. About 8 trails give a starting point ("Foot of Harbour Front Dr near Bay St N") rather than a street address, so the geocoder may fail on them. | They still appear in the list. Once the scheduled job has run, `SELECT id, address FROM listings WHERE geocode_status = 'failed'` lists them, and coordinates can be set by hand with `geocode_status = 'manual'`. |
 | P2 | The detail panel doesn't trap keyboard focus. Tab can leave it while it is open, though Escape closes it and focus returns to where it was. | Add a focus trap. |
 | P2 | Filter chips are about 32px tall. That passes WCAG 2.2 AA (24px) but is under the 44px the design guides recommend. | Make them taller in the next design pass. |
+| P2 | On the smallest phones (iPhone SE), the first result starts just below the first screen, under the care-team note. | Consider a shorter note on phones. |
 | P2 | Some data is already stale. The sheet was checked on 2026-10-21. Sir Wilfrid Laurier's one-day closure has passed, and two "reopening Fall 2026" notes need rechecking. | Recheck, edit `data/listings.json`, then run the importer (README). |
 | P3 | In the Terms and Privacy pages, the h1 is followed by an h3 "Contents", skipping a level. | Change that heading to an h2. |
 | P3 | The Figtree font loads from Google Fonts. The privacy policy discloses this. | Self-host it if you want no third-party requests at all. |
