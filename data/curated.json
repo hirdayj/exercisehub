@@ -1,0 +1,370 @@
+[
+  {
+    "id": "pace-macseniors",
+    "name": "MacSeniors Exercise and Wellness",
+    "org": "PACE, McMaster University",
+    "mode": "in-person",
+    "address": "Ivor Wynne Centre, 1280 Main St W, Hamilton, ON",
+    "lat": 43.2644,
+    "lng": -79.9192,
+    "blurb": "Supervised aerobic, strength, and balance training for adults 55+, delivered with student trainers and research staff.",
+    "pops": [
+      "older"
+    ],
+    "cost": "paid",
+    "referral": true,
+    "accessible": true,
+    "schedule": "Weekday mornings and afternoons",
+    "eligibility": "Adults 55 years and older, medically stable, able to participate in a group setting.",
+    "apply": "Physician referral form, then an intake assessment at PACE before your first session.",
+    "phone": "905-525-9140",
+    "web": "pace.mcmaster.ca",
+    "tags": [
+      [
+        "older",
+        "Adults 55+"
+      ],
+      [
+        "older",
+        "Balance and falls"
+      ]
+    ]
+  },
+  {
+    "id": "pace-maccardiac",
+    "name": "McMaster Cardiac Rehabilitation",
+    "org": "PACE, McMaster University",
+    "mode": "in-person",
+    "address": "Ivor Wynne Centre, 1280 Main St W, Hamilton, ON",
+    "lat": 43.2644,
+    "lng": -79.9192,
+    "blurb": "Supervised exercise for people living with heart disease, prescribed and monitored on site.",
+    "pops": [
+      "cardiac"
+    ],
+    "cost": "paid",
+    "referral": true,
+    "accessible": true,
+    "schedule": "Three sessions per week",
+    "eligibility": "Adults with diagnosed cardiac disease who have completed or are transitioning from hospital-based rehab.",
+    "apply": "Referral from your cardiologist or family physician, plus a recent stress test.",
+    "phone": "905-525-9140",
+    "web": "pace.mcmaster.ca",
+    "tags": [
+      [
+        "cardiac",
+        "Heart disease"
+      ],
+      [
+        "cardiac",
+        "Supervised"
+      ]
+    ]
+  },
+  {
+    "id": "pace-macwheelers",
+    "name": "MacWheelers",
+    "org": "PACE, McMaster University",
+    "mode": "in-person",
+    "address": "Ivor Wynne Centre, 1280 Main St W, Hamilton, ON",
+    "lat": 43.2644,
+    "lng": -79.9192,
+    "blurb": "Adapted exercise and wellness for adults with spinal cord injuries, using accessible aerobic and strength equipment.",
+    "pops": [
+      "neuro"
+    ],
+    "cost": "paid",
+    "referral": true,
+    "accessible": true,
+    "schedule": "Twice weekly",
+    "eligibility": "Adults living with a spinal cord injury, any level, with or without assistive devices.",
+    "apply": "Physician referral, then a functional assessment with PACE staff.",
+    "phone": "905-525-9140",
+    "web": "pace.mcmaster.ca",
+    "tags": [
+      [
+        "neuro",
+        "Spinal cord injury"
+      ],
+      [
+        "neuro",
+        "Adapted equipment"
+      ]
+    ]
+  },
+  {
+    "id": "pace-msfitt",
+    "name": "MacMS-FITT",
+    "org": "PACE, McMaster University",
+    "mode": "in-person",
+    "address": "Ivor Wynne Centre, 1280 Main St W, Hamilton, ON",
+    "lat": 43.2644,
+    "lng": -79.9192,
+    "blurb": "Community exercise for people with multiple sclerosis, built around evidence-based physical activity guidelines.",
+    "pops": [
+      "neuro"
+    ],
+    "cost": "paid",
+    "referral": true,
+    "accessible": true,
+    "schedule": "Twice weekly",
+    "eligibility": "Adults with a confirmed MS diagnosis, ambulatory or using a mobility aid.",
+    "apply": "Referral from your neurologist or family physician.",
+    "phone": "905-525-9140",
+    "web": "pace.mcmaster.ca",
+    "tags": [
+      [
+        "neuro",
+        "Multiple sclerosis"
+      ]
+    ]
+  },
+  {
+    "id": "pace-macwarriors",
+    "name": "MacWarriors",
+    "org": "PACE, McMaster University",
+    "mode": "in-person",
+    "address": "Ivor Wynne Centre, 1280 Main St W, Hamilton, ON",
+    "lat": 43.2644,
+    "lng": -79.9192,
+    "blurb": "Physiotherapy-supported supervised exercise for people during and after cancer treatment.",
+    "pops": [
+      "cancer"
+    ],
+    "cost": "paid",
+    "referral": true,
+    "accessible": true,
+    "schedule": "Twice weekly",
+    "eligibility": "Adults with a cancer diagnosis at any stage, during or following active treatment.",
+    "apply": "Referral from your oncologist or family physician, plus exercise clearance.",
+    "phone": "905-525-9140",
+    "web": "pace.mcmaster.ca",
+    "tags": [
+      [
+        "cancer",
+        "Cancer survivorship"
+      ],
+      [
+        "cancer",
+        "Physiotherapy"
+      ]
+    ]
+  },
+  {
+    "id": "pace-macplay",
+    "name": "MacPLAY",
+    "org": "PACE with Hamilton Accessible Sports Council",
+    "mode": "in-person",
+    "address": "Ivor Wynne Centre, 1280 Main St W, Hamilton, ON",
+    "lat": 43.2644,
+    "lng": -79.9192,
+    "blurb": "Inclusive movement sessions for children experiencing disabilities, focused on physical literacy and confidence.",
+    "pops": [
+      "youth"
+    ],
+    "cost": "free",
+    "referral": false,
+    "accessible": true,
+    "schedule": "Seasonal sessions",
+    "eligibility": "Children experiencing disabilities. Caregivers attend alongside participants.",
+    "apply": "Register online. Waivers are completed in person on the day of the program.",
+    "phone": "905-525-9140",
+    "web": "pace.mcmaster.ca",
+    "tags": [
+      [
+        "youth",
+        "Children"
+      ],
+      [
+        "youth",
+        "Disability"
+      ]
+    ]
+  },
+  {
+    "id": "ymca-canwell",
+    "name": "LiveWell CanWell",
+    "org": "YMCA Hamilton Burlington Brantford",
+    "mode": "in-person",
+    "address": "Downtown Hamilton Family YMCA, 79 James St S, Hamilton, ON",
+    "lat": 43.256,
+    "lng": -79.87,
+    "blurb": "A 12-week program for adults with a cancer diagnosis at any stage: supervised exercise, group fitness, and education sessions.",
+    "pops": [
+      "cancer"
+    ],
+    "cost": "membership",
+    "referral": false,
+    "accessible": true,
+    "schedule": "12 weeks, twice weekly",
+    "eligibility": "Adults 18+, living at home, independently mobile with or without a gait aid, medically well with exercise clearance.",
+    "apply": "Contact the YMCA to book an intake. Open to members and non-members.",
+    "phone": "905-529-7102",
+    "web": "ymcahbb.ca",
+    "tags": [
+      [
+        "cancer",
+        "Cancer"
+      ],
+      [
+        "cancer",
+        "12-week block"
+      ]
+    ]
+  },
+  {
+    "id": "ymca-fitforfunction",
+    "name": "LiveWell Fit for Function",
+    "org": "YMCA with Hamilton Health Sciences",
+    "mode": "in-person",
+    "address": "Downtown Hamilton Family YMCA, 79 James St S, Hamilton, ON",
+    "lat": 43.256,
+    "lng": -79.87,
+    "blurb": "A 12-week stroke recovery program targeting mobility, strength, balance, gait, and coordination, with Living with Stroke education.",
+    "pops": [
+      "neuro"
+    ],
+    "cost": "membership",
+    "referral": true,
+    "accessible": true,
+    "schedule": "12 weeks, three days weekly",
+    "eligibility": "Adults living with stroke who can participate in a supervised group class.",
+    "apply": "Referral and intake through the Hamilton Health Sciences rehab team.",
+    "phone": "905-529-7102",
+    "web": "ymcahbb.ca",
+    "tags": [
+      [
+        "neuro",
+        "Stroke"
+      ],
+      [
+        "neuro",
+        "Physiotherapy-led"
+      ]
+    ]
+  },
+  {
+    "id": "ymca-backpain",
+    "name": "LiveWell Low Back Pain Program",
+    "org": "YMCA with McMaster University",
+    "mode": "hybrid",
+    "address": "Downtown Hamilton Family YMCA, 79 James St S, Hamilton, ON",
+    "lat": 43.256,
+    "lng": -79.87,
+    "blurb": "A 12-week program for managing persistent low back pain, offered in person or virtually, with a personalized intake and program design.",
+    "pops": [
+      "joint"
+    ],
+    "cost": "membership",
+    "referral": false,
+    "accessible": true,
+    "schedule": "12 weeks, flexible",
+    "eligibility": "Adults with persistent low back pain who are medically cleared for exercise.",
+    "apply": "Book an intake with YMCA fitness staff and choose in-person or virtual delivery.",
+    "phone": "905-529-7102",
+    "web": "ymcahbb.ca",
+    "tags": [
+      [
+        "joint",
+        "Low back pain"
+      ],
+      [
+        "joint",
+        "In person or virtual"
+      ]
+    ]
+  },
+  {
+    "id": "city-sackville-fitness",
+    "name": "Fitness at the Park and Sackville drop-in",
+    "org": "City of Hamilton Recreation",
+    "mode": "in-person",
+    "address": "Sackville Hill Seniors Centre, 780 Upper Wentworth St, Hamilton, ON",
+    "lat": 43.2313,
+    "lng": -79.8611,
+    "blurb": "Free drop-in tai chi, hatha yoga, and gentle fitness led by City recreation staff. No pre-registration.",
+    "pops": [
+      "older"
+    ],
+    "cost": "free",
+    "referral": false,
+    "accessible": true,
+    "schedule": "Weekly, seasonal",
+    "eligibility": "Open to all abilities and ages. Programming is oriented to adults 55+.",
+    "apply": "Drop in. No pre-registration required. Moves indoors in poor weather.",
+    "phone": "905-546-2424",
+    "web": "hamilton.ca",
+    "tags": [
+      [
+        "older",
+        "Adults 55+"
+      ],
+      [
+        "older",
+        "Drop-in"
+      ]
+    ]
+  },
+  {
+    "id": "city-scww",
+    "name": "Seniors' Centre Without Walls",
+    "org": "City of Hamilton Recreation",
+    "mode": "online",
+    "address": "Delivered by phone and Zoom",
+    "lat": null,
+    "lng": null,
+    "blurb": "Free fitness classes, brain games, and workshops joined by phone from home. Built for older adults who cannot travel to a centre.",
+    "pops": [
+      "older"
+    ],
+    "cost": "free",
+    "referral": false,
+    "accessible": true,
+    "schedule": "Weekday programming",
+    "eligibility": "Adults 55+. No computer required, a phone line is enough.",
+    "apply": "Call to register and receive the dial-in details.",
+    "phone": "905-546-2424",
+    "web": "hamilton.ca",
+    "tags": [
+      [
+        "older",
+        "Adults 55+"
+      ],
+      [
+        "older",
+        "Phone or Zoom"
+      ]
+    ]
+  },
+  {
+    "id": "city-virtual55",
+    "name": "Older Adult Virtual Fitness (55+)",
+    "org": "City of Hamilton Recreation",
+    "mode": "online",
+    "address": "Delivered on Zoom",
+    "lat": null,
+    "lng": null,
+    "blurb": "Registered social, fitness, and skill-based classes for adults 55+, hosted on Zoom and open to all skill levels.",
+    "pops": [
+      "older"
+    ],
+    "cost": "paid",
+    "referral": false,
+    "accessible": true,
+    "schedule": "Seasonal terms",
+    "eligibility": "Adults 55+ of all skill levels.",
+    "apply": "Register online during the seasonal registration window.",
+    "phone": "905-546-2424",
+    "web": "hamilton.ca",
+    "tags": [
+      [
+        "older",
+        "Adults 55+"
+      ],
+      [
+        "older",
+        "Zoom"
+      ]
+    ]
+  }
+]
