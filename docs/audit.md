@@ -38,7 +38,8 @@ This audit covers the site as it was on GitHub Pages (one 1,867-line `index.html
 - Badge text went from 11.5px to 12.5px and the search-bar labels from 10px to 11px.
 - Search now also matches activities, area, address, category and audience.
 - Headings balance across lines (`text-wrap: balance`).
-- The page has a meta description, a theme colour and a favicon.
+- The page has a meta description and a theme colour.
+- A new logo: "ExerciseHub" in Geist, "Exercise" in espresso and "Hub" in blush-deep, drawn as a sharp SVG instead of a blurry 170×96 PNG. It comes with an SVG favicon, a 32px PNG fallback and an iPhone home-screen icon. The options considered are in `design/logo/`.
 
 ### Security and hosting
 

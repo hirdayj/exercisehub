@@ -1,5 +1,7 @@
 # Exercise Hub logo options
 
+**Chosen (December 2026): option 01, the Geist wordmark.** It is in `public/img/` (`logo.svg`, `icon.svg`, `icon-32.png`, `icon-180.png`). The other options, and the second round in `round-2/`, are kept for reference.
+
 Open `options.html` in a browser to compare every option on white, on the page colour (#F8F4F2) and on espresso (#3A2A26), at nav size, large, as a 16px and 32px favicon, and in a mock of the site header. `options.png` is a screenshot of that page at 1280px wide, and `header-mocks-375.png` shows each logo in the header on a 375px-wide phone.
 
 All letters are converted to outlined shapes, so the SVGs look the same on every device and don't need the fonts installed. All marks are drawn from simple geometry; none use stock icons.
